@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ListTodo } from 'lucide-react'
 import { Controller, useForm } from 'react-hook-form'
@@ -22,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { priorityLabels } from '@/components/TaskCard'
 import type { TaskPriorityLevel, TaskResponse, TaskStatus } from '@/types/task'
 
 // Formda secilebilecek oncelik ve durum degerleri - backend'deki enum
@@ -30,15 +32,24 @@ import type { TaskPriorityLevel, TaskResponse, TaskStatus } from '@/types/task'
 const priorityOptions: TaskPriorityLevel[] = ['Low', 'Medium', 'High', 'Critical']
 const statusOptions: TaskStatus[] = ['Todo', 'InProgress', 'Blocked', 'Done']
 
+const statusLabels: Record<TaskStatus, string> = {
+  Todo: t('Yapılacak'),
+  InProgress: t('Devam Ediyor'),
+  Blocked: t('Bloke'),
+  Done: t('Tamamlandı'),
+}
+
 // zod bir "dogrulama semasi" kutuphanesi - formdan gelen veriyi burada
 // tanimladigimiz kurallara gore kontrol eder. Kullanici "Kaydet"e basinca,
 // once bu kurallar calisir; gecmezse hata mesaji gosterilir, backend'e
 // istek bile gitmez.
 const taskFormSchema = z.object({
-  title: z.string().min(1, 'Başlık boş olamaz'),
+  title: z.string().min(1, t('Başlık boş olamaz')),
   description: z.string().optional(),
   priority: z.enum(priorityOptions),
   dueDate: z.string().optional(),
+  titleEn: z.string().optional(),
+  descriptionEn: z.string().optional(),
   // Sadece duzenleme modunda kullanilir - yeni gorev backend'de her zaman
   // Todo ile basliyor, olusturma formunda bu alan hic gorunmuyor.
   status: z.enum(statusOptions).optional(),
@@ -76,6 +87,8 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
     defaultValues: {
       title: task?.title ?? '',
       description: task?.description ?? '',
+      titleEn: task?.titleEn ?? '',
+      descriptionEn: task?.descriptionEn ?? '',
       priority: task?.priority ?? 'Medium',
       // dueDate backend'den "2026-09-20T00:00:00Z" gibi tam bir tarih-saat
       // geliyor ama HTML'in <input type="date"> alani sadece "2026-09-20"
@@ -98,6 +111,10 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
     mutationFn: (values: TaskFormValues) =>
       task
         ? updateTask(task.id, {
+            titleEn: values.titleEn || null,
+            descriptionEn: values.descriptionEn || null,
+            // Ust gorev korunsun: gonderilmezse alt gorev ana goreve donusur.
+            parentTaskId: task.parentTaskId,
             title: values.title,
             description: values.description || null,
             priority: values.priority,
@@ -109,6 +126,8 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
             status: values.status ?? task.status,
           })
         : createTask(projectId, {
+            titleEn: values.titleEn || null,
+            descriptionEn: values.descriptionEn || null,
             title: values.title,
             description: values.description || null,
             priority: values.priority,
@@ -146,25 +165,25 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
     // yerine bizim handleClose'umuz cagrilir - boylece her kapanis yolu
     // ayni temizlik mantigindan gecer.
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : handleClose())}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <div className="mb-1 flex items-center gap-3">
             <div className="flex size-9 items-center justify-center rounded-lg bg-primary">
               <ListTodo className="size-4 text-primary-foreground" />
             </div>
-            <DialogTitle>{isEditMode ? 'Görevi Düzenle' : 'Yeni Görev Ekle'}</DialogTitle>
+            <DialogTitle>{isEditMode ? t('Görevi Düzenle') : t('Yeni Görev Ekle')}</DialogTitle>
           </div>
           <DialogDescription>
             {isEditMode
-              ? 'Görev bilgilerini güncelleyin.'
-              : 'Bu projeye yeni bir görev ekleyin.'}
+              ? t('Görev bilgilerini güncelleyin.')
+              : t('Bu projeye yeni bir görev ekleyin.')}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label htmlFor="title" className="mb-1.5 block text-sm font-medium text-foreground">
-              Başlık
+              {t('Başlık')}
             </label>
             {/* register('title'), bu input'u react-hook-form'a "kayit ettirir" -
                 form artik bu kutunun degerini takip eder, biz elle
@@ -180,7 +199,7 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
               htmlFor="description"
               className="mb-1.5 block text-sm font-medium text-foreground"
             >
-              Açıklama
+              {t('Açıklama')}
             </label>
             <Textarea id="description" {...register('description')} />
           </div>
@@ -191,20 +210,20 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
                 htmlFor="priority"
                 className="mb-1.5 block text-sm font-medium text-foreground"
               >
-                Öncelik
+                {t('Öncelik')}
               </label>
               <Controller
                 control={control}
                 name="priority"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select items={priorityLabels} value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger id="priority" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {priorityOptions.map((priority) => (
                         <SelectItem key={priority} value={priority}>
-                          {priority}
+                          {priorityLabels[priority]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -215,7 +234,7 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
 
             <div>
               <label htmlFor="dueDate" className="mb-1.5 block text-sm font-medium text-foreground">
-                Son Tarih
+                {t('Son Tarih')}
               </label>
               <Input id="dueDate" type="date" {...register('dueDate')} />
             </div>
@@ -227,20 +246,20 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
           {isEditMode && (
             <div>
               <label htmlFor="status" className="mb-1.5 block text-sm font-medium text-foreground">
-                Durum
+                {t('Durum')}
               </label>
               <Controller
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select items={statusLabels} value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger id="status" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {statusOptions.map((status) => (
                         <SelectItem key={status} value={status}>
-                          {status}
+                          {statusLabels[status]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -250,16 +269,38 @@ export function TaskFormModal({ open, onOpenChange, task, projectId }: TaskFormM
             </div>
           )}
 
+          {/* Ingilizce alanlar istege bagli - kapali duruyor ki formu
+              kalabaliklastirmasin. */}
+          <details className="rounded-xl border border-border px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
+              {t('İngilizce karşılığı (isteğe bağlı)')}
+            </summary>
+            <div className="mt-3 space-y-3">
+              <div>
+                <label htmlFor="titleEn" className="mb-1.5 block text-sm font-medium text-foreground">
+                  {t('İngilizce başlık')}
+                </label>
+                <Input id="titleEn" lang="en" {...register('titleEn')} />
+              </div>
+              <div>
+                <label htmlFor="descriptionEn" className="mb-1.5 block text-sm font-medium text-foreground">
+                  {t('İngilizce açıklama')}
+                </label>
+                <Textarea id="descriptionEn" lang="en" {...register('descriptionEn')} />
+              </div>
+            </div>
+          </details>
+
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={handleClose}>
-              İptal
+              {t('İptal')}
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending
-                ? 'Kaydediliyor...'
+                ? t('Kaydediliyor...')
                 : isEditMode
-                  ? 'Değişiklikleri Kaydet'
-                  : 'Görev Ekle'}
+                  ? t('Değişiklikleri Kaydet')
+                  : t('Görev Ekle')}
             </Button>
           </DialogFooter>
         </form>

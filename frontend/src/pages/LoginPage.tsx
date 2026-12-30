@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { type FormEvent, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { apiClient } from '@/api/client'
@@ -30,7 +31,7 @@ export function LoginPage() {
       navigate('/dashboard')
     } catch {
       // Backend 401 donerse (yanlis email/sifre) buraya duser.
-      setError('E-posta veya sifre hatali.')
+      setError(t('E-posta veya şifre hatalı.'))
     } finally {
       setIsLoading(false)
     }
@@ -42,11 +43,11 @@ export function LoginPage() {
         onSubmit={handleSubmit}
         className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8"
       >
-        <h1 className="mb-6 text-xl font-semibold text-foreground">Giris Yap</h1>
+        <h1 className="mb-6 text-xl font-semibold text-foreground">{t('Giriş Yap')}</h1>
 
         <div className="mb-4">
           <label htmlFor="email" className="mb-1.5 block text-sm text-muted-foreground">
-            E-posta
+            {t('E-posta')}
           </label>
           <Input
             id="email"
@@ -59,7 +60,7 @@ export function LoginPage() {
 
         <div className="mb-6">
           <label htmlFor="password" className="mb-1.5 block text-sm text-muted-foreground">
-            Sifre
+            {t('Şifre')}
           </label>
           <Input
             id="password"
@@ -73,7 +74,7 @@ export function LoginPage() {
         {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
 
         <Button type="submit" disabled={isLoading} className="w-full">
-          {isLoading ? 'Giris yapiliyor...' : 'Giris Yap'}
+          {isLoading ? t('Giriş yapılıyor...') : t('Giriş Yap')}
         </Button>
       </form>
     </div>

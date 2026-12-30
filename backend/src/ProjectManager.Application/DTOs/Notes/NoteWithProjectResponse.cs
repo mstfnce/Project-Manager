@@ -18,4 +18,5 @@ public record NoteWithProjectResponse(
     string[] Tags,
     DateTime CreatedAt,
     DateTime UpdatedAt
-);
+,
+    string? TitleEn = null, string? ContentEn = null, string? ProjectNameEn = null);

@@ -13,4 +13,5 @@ public record UpdateTaskRequest(
     string Priority,
     string Status,
     DateTime? DueDate,
-    int? ParentTaskId);
+    int? ParentTaskId,
+    string? TitleEn = null, string? DescriptionEn = null);

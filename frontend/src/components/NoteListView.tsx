@@ -1,3 +1,4 @@
+import { t, pick } from '@/lib/i18n'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Trash2 } from 'lucide-react'
@@ -10,12 +11,12 @@ import { NoteCard, noteTypeColors, noteTypeLabels } from '@/components/NoteCard'
 import type { NoteResponse, NoteType } from '@/types/note'
 
 const typeFilters: { value: NoteType | 'All'; label: string }[] = [
-  { value: 'All', label: 'Tümü' },
-  { value: 'Decision', label: 'Karar' },
-  { value: 'Learning', label: 'Öğrenme' },
-  { value: 'Idea', label: 'Fikir' },
-  { value: 'Meeting', label: 'Toplantı' },
-  { value: 'General', label: 'Genel' },
+  { value: 'All', label: t('Tümü') },
+  { value: 'Decision', label: t('Karar') },
+  { value: 'Learning', label: t('Öğrenme') },
+  { value: 'Idea', label: t('Fikir') },
+  { value: 'Meeting', label: t('Toplantı') },
+  { value: 'General', label: t('Genel') },
 ]
 
 interface NoteListViewProps {
@@ -77,11 +78,11 @@ export function NoteListView({ projectId, initialNoteId, onEditNote }: NoteListV
   }
 
   if (isLoading) {
-    return <p className="text-muted-foreground">Notlar yükleniyor...</p>
+    return <p className="text-muted-foreground">{t('Notlar yükleniyor...')}</p>
   }
 
   if (error) {
-    return <p className="text-destructive">Notlar yüklenemedi.</p>
+    return <p className="text-destructive">{t('Notlar yüklenemedi.')}</p>
   }
 
   return (
@@ -104,7 +105,7 @@ export function NoteListView({ projectId, initialNoteId, onEditNote }: NoteListV
       </div>
 
       {filteredNotes.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Bu kategoride not yok.</p>
+        <p className="text-sm text-muted-foreground">{t('Bu kategoride not yok.')}</p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {filteredNotes.map((note) => (
@@ -127,14 +128,14 @@ export function NoteListView({ projectId, initialNoteId, onEditNote }: NoteListV
               >
                 {noteTypeLabels[selectedNote.type]}
               </span>
-              <h2 className="text-lg font-semibold text-foreground">{selectedNote.title}</h2>
+              <h2 className="text-lg font-semibold text-foreground">{pick(selectedNote.title, selectedNote.titleEn)}</h2>
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => onEditNote(selectedNote)}
-                title="Notu düzenle"
-                aria-label="Notu düzenle"
+                title={t('Notu düzenle')}
+                aria-label={t('Notu düzenle')}
                 className="text-muted-foreground hover:text-foreground"
               >
                 <Pencil className="size-4" />
@@ -142,8 +143,8 @@ export function NoteListView({ projectId, initialNoteId, onEditNote }: NoteListV
               <button
                 type="button"
                 onClick={() => handleDeleteClick(selectedNote)}
-                title="Notu sil"
-                aria-label="Notu sil"
+                title={t('Notu sil')}
+                aria-label={t('Notu sil')}
                 className="text-muted-foreground hover:text-destructive"
               >
                 <Trash2 className="size-4" />
@@ -173,7 +174,7 @@ export function NoteListView({ projectId, initialNoteId, onEditNote }: NoteListV
               [&_input[type='checkbox']]:mr-1.5 [&_input[type='checkbox']]:accent-primary"
           >
             <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
-              {selectedNote.content}
+              {pick(selectedNote.content, selectedNote.contentEn)}
             </ReactMarkdown>
           </div>
 
@@ -195,8 +196,8 @@ export function NoteListView({ projectId, initialNoteId, onEditNote }: NoteListV
       <ConfirmDialog
         open={deletingNote !== null}
         onOpenChange={(open) => !open && setDeletingNote(null)}
-        title="Notu sil"
-        description={`"${deletingNote?.title}" notu kalıcı olarak silinecek. Bu işlem geri alınamaz.`}
+        title={t('Notu sil')}
+        description={t('"{title}" notu kalıcı olarak silinecek. Bu işlem geri alınamaz.', { title: pick(deletingNote?.title, deletingNote?.titleEn) ?? '' })}
         onConfirm={handleDeleteConfirm}
       />
     </div>

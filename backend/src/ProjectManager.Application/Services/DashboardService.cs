@@ -32,7 +32,8 @@ public class DashboardService
                 // t.Project burada null degil, cunku TaskRepository.GetAllAsync()
                 // .Include(t => t.Project) ile cekiyor - o Include olmasaydi
                 // navigation property doldurulmamis (null) gelirdi.
-                t.Id, t.Title, t.ProjectId, t.Project.Name, t.DueDate!.Value))
+                t.Id, t.Title, t.ProjectId, t.Project.Name, t.DueDate!.Value,
+                t.TitleEn, t.Project.NameEn))
             .ToList();
 
         return new DashboardSummaryResponse(

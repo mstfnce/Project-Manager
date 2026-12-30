@@ -20,6 +20,8 @@ export interface TaskResponse {
   createdAt: string
   updatedAt: string
   parentTaskId: number | null   // null = ana gorev, doluysa alt gorev
+  titleEn?: string | null
+  descriptionEn?: string | null
 }
 
 // POST /api/projects/{projectId}/tasks bu sekli bekliyor - Status yok,
@@ -30,6 +32,8 @@ export interface CreateTaskRequest {
   priority: TaskPriorityLevel
   dueDate?: string | null
   parentTaskId?: number | null
+  titleEn?: string | null
+  descriptionEn?: string | null
 }
 
 // PUT /api/tasks/{id} bu sekli bekliyor - Create'ten farki Status'un da
@@ -41,6 +45,8 @@ export interface UpdateTaskRequest {
   status: TaskStatus
   dueDate?: string | null
   parentTaskId?: number | null
+  titleEn?: string | null
+  descriptionEn?: string | null
 }
 
 // PATCH /api/tasks/{id}/status bu sekli bekliyor - kanban'da kart baska bir

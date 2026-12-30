@@ -1,3 +1,4 @@
+import { t, pick } from '@/lib/i18n'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useParams, useSearchParams } from 'react-router-dom'
@@ -32,11 +33,11 @@ const statusDotColors: Record<ProjectStatus, string> = {
 }
 
 const statusLabels: Record<ProjectStatus, string> = {
-  Planning: 'Planlama',
-  Active: 'Aktif Proje',
-  Paused: 'Duraklatıldı',
-  Completed: 'Tamamlandı',
-  Archived: 'Arşivlendi',
+  Planning: t('Planlama'),
+  Active: t('Aktif'),
+  Paused: t('Duraklatıldı'),
+  Completed: t('Tamamlandı'),
+  Archived: t('Arşivlendi'),
 }
 
 export function ProjectDetailPage() {
@@ -103,11 +104,11 @@ export function ProjectDetailPage() {
   }
 
   if (isProjectLoading) {
-    return <div className="p-4 sm:p-8 text-muted-foreground">Yükleniyor...</div>
+    return <div className="p-4 sm:p-8 text-muted-foreground">{t('Yükleniyor...')}</div>
   }
 
   if (projectError) {
-    return <div className="p-4 sm:p-8 text-destructive">Proje yüklenemedi.</div>
+    return <div className="p-4 sm:p-8 text-destructive">{t('Proje yüklenemedi.')}</div>
   }
 
   const project = projectData?.data
@@ -124,9 +125,9 @@ export function ProjectDetailPage() {
     tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100)
 
   const tabs = [
-    { value: 'list' as const, label: 'Yapılacaklar Listesi', icon: ListChecks, count: tasks.length },
-    { value: 'kanban' as const, label: 'Kanban', icon: LayoutGrid, count: mainTasks.length },
-    { value: 'notes' as const, label: 'Notlar', icon: StickyNote, count: noteCount },
+    { value: 'list' as const, label: t('Yapılacaklar Listesi'), icon: ListChecks, count: tasks.length },
+    { value: 'kanban' as const, label: t('Kanban'), icon: LayoutGrid, count: mainTasks.length },
+    { value: 'notes' as const, label: t('Notlar'), icon: StickyNote, count: noteCount },
   ]
 
   return (
@@ -136,7 +137,7 @@ export function ProjectDetailPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-extrabold tracking-tight text-heading">
-              {project?.name}
+              {pick(project?.name, project?.nameEn)}
             </h1>
             {project && (
               <span
@@ -150,7 +151,7 @@ export function ProjectDetailPage() {
 
           <div className="flex items-center gap-3">
             <div className="text-right">
-              <p className="text-[11.5px] font-semibold text-muted-foreground">Tamamlanma</p>
+              <p className="text-[11.5px] font-semibold text-muted-foreground">{t('Tamamlanma')}</p>
               <p className="text-base font-bold text-heading">%{completionPercent}</p>
             </div>
             <div className="h-2.5 w-28 overflow-hidden rounded-full bg-accent">
@@ -164,14 +165,14 @@ export function ProjectDetailPage() {
 
         {project?.description && (
           <p className="max-w-4xl text-[13.5px] leading-relaxed text-muted-foreground">
-            {project.description}
+            {pick(project.description, project.descriptionEn)}
           </p>
         )}
 
         {project && project.techStack.length > 0 && (
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-faint">
-              Teknolojiler:
+              {t('Teknolojiler:')}
             </span>
             {project.techStack.map((tech) => (
               <span
@@ -223,7 +224,7 @@ export function ProjectDetailPage() {
           {view === 'kanban' && (
             <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-[13px] font-semibold text-foreground shadow-sm">
               <ListFilter className="size-[17px] text-muted-foreground" />
-              Tüm Görevler
+              {t('Tüm Görevler')}
             </div>
           )}
           <button
@@ -232,14 +233,14 @@ export function ProjectDetailPage() {
             className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
           >
             <Plus className="size-[17px]" />
-            {view === 'notes' ? 'Not Ekle' : 'Görev Ekle'}
+            {view === 'notes' ? t('Not Ekle') : t('Görev Ekle')}
           </button>
         </div>
       </div>
 
       {view === 'kanban' ? (
         isTasksLoading ? (
-          <p className="text-muted-foreground">Görevler yükleniyor...</p>
+          <p className="text-muted-foreground">{t('Görevler yükleniyor...')}</p>
         ) : (
           <KanbanBoard
             tasks={tasks}
@@ -250,7 +251,7 @@ export function ProjectDetailPage() {
         )
       ) : view === 'list' ? (
         isTasksLoading ? (
-          <p className="text-muted-foreground">Görevler yükleniyor...</p>
+          <p className="text-muted-foreground">{t('Görevler yükleniyor...')}</p>
         ) : (
           <TaskListView tasks={tasks} projectId={projectId} onAddTask={handleAddTask} />
         )

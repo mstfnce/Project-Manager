@@ -1,3 +1,4 @@
+import { t, pick } from '@/lib/i18n'
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -53,7 +54,7 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
   // Login sirasinda LoginPage.tsx bunlari localStorage'a yazmisti - JWT'nin
   // kendisinde DisplayName yok (sadece Email var), o yuzden JWT cozmek yerine
   // login cevabindan gelen degeri dogrudan kullaniyoruz.
-  const displayName = localStorage.getItem('displayName') ?? 'Kullanıcı'
+  const displayName = localStorage.getItem('displayName') ?? t('Kullanıcı')
   const email = localStorage.getItem('email') ?? ''
 
   function handleLogout() {
@@ -96,8 +97,8 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
         <button
           type="button"
           onClick={toggleCollapsed}
-          title={isCollapsed ? 'Menüyü aç' : 'Menüyü kapat'}
-          aria-label={isCollapsed ? 'Menüyü aç' : 'Menüyü kapat'}
+          title={isCollapsed ? t('Menüyü aç') : t('Menüyü kapat')}
+          aria-label={isCollapsed ? t('Menüyü aç') : t('Menüyü kapat')}
           className={`grid size-8 flex-shrink-0 place-items-center rounded-lg text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-foreground ${
             isCollapsed ? '' : 'ml-auto'
           }`}
@@ -113,7 +114,7 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
       <nav className="flex flex-col gap-1">
         <Link
           to="/dashboard"
-          title="Dashboard"
+          title={t('Dashboard')}
           onClick={onMobileClose}
           className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold transition-colors ${
             isCollapsed ? 'justify-center' : ''
@@ -124,12 +125,12 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
           }`}
         >
           <LayoutDashboard className="size-[17px] shrink-0" />
-          {!isCollapsed && 'Dashboard'}
+          {!isCollapsed && t('Dashboard')}
         </Link>
 
         <Link
           to="/projects"
-          title="Projeler"
+          title={t('Projeler')}
           onClick={onMobileClose}
           className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold transition-colors ${
             isCollapsed ? 'justify-center' : 'justify-between'
@@ -141,7 +142,7 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
         >
           <span className="flex items-center gap-2.5">
             <FolderKanban className="size-[17px] shrink-0" />
-            {!isCollapsed && 'Projeler'}
+            {!isCollapsed && t('Projeler')}
           </span>
           {!isCollapsed && (
             <ChevronDown
@@ -170,7 +171,7 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
               >
                 <span className="flex items-center gap-2">
                   <span className="size-1.5 rounded-full bg-sidebar-foreground/40" />
-                  {project.name}
+                  {pick(project.name, project.nameEn)}
                 </span>
                 <span className="text-[11px] text-sidebar-foreground/50">
                   {project.taskCount}
@@ -183,7 +184,7 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
         {/* Global Notlar sayfasi - tum projelerin notlari bir arada. */}
         <Link
           to="/notes"
-          title="Notlar"
+          title={t('Notlar')}
           onClick={onMobileClose}
           className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold transition-colors ${
             isCollapsed ? 'justify-center' : ''
@@ -194,7 +195,7 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
           }`}
         >
           <StickyNote className="size-[17px] shrink-0" />
-          {!isCollapsed && 'Notlar'}
+          {!isCollapsed && t('Notlar')}
         </Link>
 
       </nav>
@@ -202,19 +203,19 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
       <div className="flex flex-col gap-1">
         {!isCollapsed && (
           <span className="px-2.5 text-[10.5px] font-bold uppercase tracking-wider text-sidebar-foreground/40">
-            Genel
+            {t('Genel')}
           </span>
         )}
         {/* Ayarlar icin henuz bir sayfa/route yok - ROADMAP'te de planlanmadi,
             simdilik sadece gorsel, tiklanamaz. */}
         <div
-          title="Ayarlar"
+          title={t('Ayarlar')}
           className={`flex cursor-default items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13.5px] font-semibold text-sidebar-foreground/70 ${
             isCollapsed ? 'justify-center' : ''
           }`}
         >
           <Settings className="size-[17px] shrink-0" />
-          {!isCollapsed && 'Ayarlar'}
+          {!isCollapsed && t('Ayarlar')}
         </div>
       </div>
 
@@ -240,8 +241,8 @@ export function Sidebar({ isMobileOpen, onMobileClose }: SidebarProps) {
         <button
           type="button"
           onClick={handleLogout}
-          title="Oturumu Kapat"
-          aria-label="Oturumu Kapat"
+          title={t('Oturumu Kapat')}
+          aria-label={t('Oturumu Kapat')}
           className="flex size-7 flex-shrink-0 items-center justify-center rounded-lg text-sidebar-foreground/50 hover:text-destructive"
         >
           <LogOut className="size-4" />

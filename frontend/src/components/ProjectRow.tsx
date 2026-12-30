@@ -1,3 +1,4 @@
+import { t, pick } from '@/lib/i18n'
 import { Pencil, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { statusColors, statusLabels } from '@/components/ProjectCard'
@@ -22,8 +23,8 @@ export function ProjectRow({ project, onEdit, onDelete }: ProjectRowProps) {
     <div className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm transition-shadow hover:shadow-md">
       <Link to={`/projects/${project.id}`} className="flex min-w-0 flex-1 items-center gap-4">
         <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[14px] font-extrabold text-heading">{project.name}</h3>
-          <p className="truncate text-[12px] text-muted-foreground">{project.description}</p>
+          <h3 className="truncate text-[14px] font-extrabold text-heading">{pick(project.name, project.nameEn)}</h3>
+          <p className="truncate text-[12px] text-muted-foreground">{pick(project.description, project.descriptionEn)}</p>
         </div>
 
         <span
@@ -36,7 +37,7 @@ export function ProjectRow({ project, onEdit, onDelete }: ProjectRowProps) {
         <div className="hidden w-44 shrink-0 md:block">
           <div className="mb-1 flex justify-between text-[11.5px] font-bold text-muted-foreground">
             <span>
-              {project.completedTaskCount}/{project.taskCount} görev
+              {t('{done}/{total} görev', { done: project.completedTaskCount, total: project.taskCount })}
             </span>
             <span className="text-heading">%{completionPercent}</span>
           </div>
@@ -52,8 +53,8 @@ export function ProjectRow({ project, onEdit, onDelete }: ProjectRowProps) {
       <button
         type="button"
         onClick={() => onEdit(project)}
-        title="Projeyi düzenle"
-        aria-label="Projeyi düzenle"
+        title={t('Projeyi düzenle')}
+        aria-label={t('Projeyi düzenle')}
         className="shrink-0 text-faint hover:text-foreground"
       >
         <Pencil className="size-3.5" />
@@ -61,8 +62,8 @@ export function ProjectRow({ project, onEdit, onDelete }: ProjectRowProps) {
       <button
         type="button"
         onClick={() => onDelete(project)}
-        title="Projeyi sil"
-        aria-label="Projeyi sil"
+        title={t('Projeyi sil')}
+        aria-label={t('Projeyi sil')}
         className="shrink-0 text-faint hover:text-destructive"
       >
         <Trash2 className="size-3.5" />

@@ -1,3 +1,4 @@
+import { t, pick } from '@/lib/i18n'
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,11 +14,12 @@ import type { ProjectResponse, ProjectStatus } from "@/types/project";
 // Sekme siralamasi ve etiketleri - "Tumu" gercek bir ProjectStatus degeri
 // degil, ozel bir filtre secenegi.
 const statusFilters: { value: ProjectStatus | "All"; label: string }[] = [
-  { value: "All", label: "Tümü" },
-  { value: "Active", label: "Aktif" },
-  { value: "Planning", label: "Planlama" },
-  { value: "Completed", label: "Tamamlandı" },
-  { value: "Archived", label: "Arşivlendi" },
+  { value: "All", label: t('Tümü') },
+  { value: "Active", label: t('Aktif') },
+  { value: "Planning", label: t('Planlama') },
+  { value: "Paused", label: t('Duraklatıldı') },
+  { value: "Completed", label: t('Tamamlandı') },
+  { value: "Archived", label: t('Arşivlendi') },
 ];
 
 export function ProjectListPage() {
@@ -98,11 +100,11 @@ export function ProjectListPage() {
   }
 
   if (isLoading) {
-    return <div className="p-4 sm:p-8 text-muted-foreground">Yükleniyor...</div>;
+    return <div className="p-4 sm:p-8 text-muted-foreground">{t('Yükleniyor...')}</div>;
   }
 
   if (error) {
-    return <div className="p-4 sm:p-8 text-destructive">Projeler yüklenemedi.</div>;
+    return <div className="p-4 sm:p-8 text-destructive">{t('Projeler yüklenemedi.')}</div>;
   }
 
   const projects = data?.data ?? [];
@@ -113,6 +115,8 @@ export function ProjectListPage() {
       matchesSearch(search, [
         project.name,
         project.description,
+        project.nameEn,
+        project.descriptionEn,
         ...project.techStack,
       ]),
   );
@@ -122,13 +126,13 @@ export function ProjectListPage() {
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <div className="mb-1.5 text-[11.5px] font-bold uppercase tracking-[0.04em] text-brand">
-            Yönetim Konsolu
+            {t('Yönetim Konsolu')}
           </div>
           <h1 className="text-[26px] font-extrabold tracking-tight text-heading">
-            Projeler
+            {t('Projeler')}
           </h1>
           <p className="mt-1 max-w-[46ch] text-[13.5px] text-muted-foreground">
-            Tüm aktif ve planlanan projelerini tek yerden yönet.
+            {t('Tüm aktif ve planlanan projelerini tek yerden yönet.')}
           </p>
         </div>
 
@@ -136,7 +140,7 @@ export function ProjectListPage() {
           <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-[12.5px] font-bold text-muted-foreground shadow-sm">
             <FolderOpen className="size-[15px] text-brand" />
             <span className="text-sm text-heading">{projects.length}</span>
-            Proje Kayıtlı
+            {t('Proje Kayıtlı')}
           </div>
           <button
             type="button"
@@ -144,7 +148,7 @@ export function ProjectListPage() {
             className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
           >
             <Plus className="size-[15px]" />
-            Yeni Proje
+            {t('Yeni Proje')}
           </button>
         </div>
       </div>
@@ -161,8 +165,8 @@ export function ProjectListPage() {
                 { replace: true },
               )
             }
-            placeholder="Proje veya teknoloji ara..."
-            aria-label="Proje veya teknoloji ara"
+            placeholder={t('Proje veya teknoloji ara...')}
+            aria-label={t('Proje veya teknoloji ara')}
             className="w-full bg-transparent text-foreground outline-none placeholder:text-faint"
           />
         </label>
@@ -199,8 +203,8 @@ export function ProjectListPage() {
         <div className="ml-auto flex gap-1 rounded-[10px] bg-muted p-[3px]">
           {(
             [
-              { value: "grid", label: "Izgara görünümü", Icon: Grid2x2 },
-              { value: "list", label: "Liste görünümü", Icon: List },
+              { value: "grid", label: t('Izgara görünümü'), Icon: Grid2x2 },
+              { value: "list", label: t('Liste görünümü'), Icon: List },
             ] as const
           ).map(({ value, label, Icon }) => (
             <button
@@ -223,8 +227,8 @@ export function ProjectListPage() {
       {filteredProjects.length === 0 ? (
         <div className="text-muted-foreground">
           {projects.length === 0
-            ? "Henüz proje yok."
-            : "Bu filtreye uyan proje yok."}
+            ? t('Henüz proje yok.')
+            : t('Bu filtreye uyan proje yok.')}
         </div>
       ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -260,8 +264,8 @@ export function ProjectListPage() {
       <ConfirmDialog
         open={deletingProject !== null}
         onOpenChange={(open) => !open && setDeletingProject(null)}
-        title="Projeyi sil"
-        description={`"${deletingProject?.name}" projesi ve içindeki tüm görev/notlar kalıcı olarak silinecek. Bu işlem geri alınamaz.`}
+        title={t('Projeyi sil')}
+        description={t('"{name}" projesi ve içindeki tüm görev/notlar kalıcı olarak silinecek. Bu işlem geri alınamaz.', { name: pick(deletingProject?.name, deletingProject?.nameEn) ?? '' })}
         onConfirm={() => {
           if (deletingProject) deleteMutation.mutate(deletingProject.id);
         }}

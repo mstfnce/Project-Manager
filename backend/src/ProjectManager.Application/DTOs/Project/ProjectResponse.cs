@@ -17,4 +17,5 @@ public record ProjectResponse(
     // iki sayıyı gönderip oranı frontend kuruyor - böylece kartta "3/8"
     // gibi başka bir gösterim istersek backend'e dokunmamız gerekmiyor.
     int CompletedTaskCount,
-    int NoteCount);
+    int NoteCount,
+    string? NameEn = null, string? DescriptionEn = null);

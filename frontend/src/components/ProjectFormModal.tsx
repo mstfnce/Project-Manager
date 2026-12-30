@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { FolderPlus, X } from 'lucide-react'
 import { useState } from 'react'
@@ -23,14 +24,17 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import { statusLabels } from '@/components/ProjectCard'
 import type { ProjectResponse, ProjectStatus } from '@/types/project'
 
 const statusOptions: ProjectStatus[] = ['Planning', 'Active', 'Paused', 'Completed', 'Archived']
 
 const projectFormSchema = z.object({
-  name: z.string().min(1, 'Proje adı boş olamaz'),
+  name: z.string().min(1, t('Proje adı boş olamaz')),
   description: z.string().optional(),
-  repositoryUrl: z.string().url('Geçerli bir URL girin').optional().or(z.literal('')),
+  nameEn: z.string().optional(),
+  descriptionEn: z.string().optional(),
+  repositoryUrl: z.string().url(t('Geçerli bir URL girin')).optional().or(z.literal('')),
   // Sadece duzenleme modunda kullanilir - olusturma sirasinda backend her
   // zaman Planning atiyor, bu yuzden formda gorunmuyor bile.
   status: z.enum(statusOptions).optional(),
@@ -63,6 +67,8 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
     defaultValues: {
       name: project?.name ?? '',
       description: project?.description ?? '',
+      nameEn: project?.nameEn ?? '',
+      descriptionEn: project?.descriptionEn ?? '',
       repositoryUrl: project?.repositoryUrl ?? '',
       status: project?.status,
     },
@@ -75,6 +81,8 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
         ? updateProject(project.id, {
             name: values.name,
             description: values.description || null,
+            nameEn: values.nameEn || null,
+            descriptionEn: values.descriptionEn || null,
             techStack,
             repositoryUrl: values.repositoryUrl || null,
             status: values.status ?? project.status,
@@ -82,6 +90,8 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
         : createProject({
             name: values.name,
             description: values.description || null,
+            nameEn: values.nameEn || null,
+            descriptionEn: values.descriptionEn || null,
             techStack,
             repositoryUrl: values.repositoryUrl || null,
           }),
@@ -119,25 +129,25 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
 
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : handleClose())}>
-      <DialogContent className="sm:max-w-xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
           <div className="mb-1 flex items-center gap-3">
             <div className="flex size-9 items-center justify-center rounded-lg bg-primary">
               <FolderPlus className="size-4 text-primary-foreground" />
             </div>
-            <DialogTitle>{isEditMode ? 'Projeyi Düzenle' : 'Yeni Proje Oluştur'}</DialogTitle>
+            <DialogTitle>{isEditMode ? t('Projeyi Düzenle') : t('Yeni Proje Oluştur')}</DialogTitle>
           </div>
           <DialogDescription>
             {isEditMode
-              ? 'Proje bilgilerini güncelleyin.'
-              : 'Takımınız için yeni bir çalışma alanı ve takip akışı başlatın.'}
+              ? t('Proje bilgilerini güncelleyin.')
+              : t('Takımınız için yeni bir çalışma alanı ve takip akışı başlatın.')}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
             <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-foreground">
-              Proje Adı
+              {t('Proje Adı')}
             </label>
             <Input id="name" {...register('name')} />
             {errors.name && (
@@ -150,14 +160,14 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
               htmlFor="description"
               className="mb-1.5 block text-sm font-medium text-foreground"
             >
-              Açıklama
+              {t('Açıklama')}
             </label>
             <Textarea id="description" {...register('description')} />
           </div>
 
           <div>
             <span className="mb-1.5 block text-sm font-medium text-foreground">
-              Teknolojiler
+              {t('Teknolojiler')}
             </span>
             <div className="flex flex-wrap items-center gap-1.5 rounded-xl bg-muted p-2">
               {techStack.map((tech) => (
@@ -169,8 +179,8 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
                   <button
                     type="button"
                     onClick={() => removeTag(tech)}
-                    title={`"${tech}" teknolojisini kaldır`}
-                    aria-label={`"${tech}" teknolojisini kaldır`}
+                    title={t('"{name}" teknolojisini kaldır', { name: tech })}
+                    aria-label={t('"{name}" teknolojisini kaldır', { name: tech })}
                   >
                     <X className="size-3" />
                   </button>
@@ -180,7 +190,7 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
                 value={tagInput}
                 onChange={(e) => setTagInput(e.target.value)}
                 onKeyDown={addTag}
-                placeholder="+ Ekle"
+                placeholder={t('+ Ekle')}
                 className="min-w-16 flex-1 bg-transparent px-1 text-sm outline-none"
               />
             </div>
@@ -191,7 +201,7 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
               htmlFor="repositoryUrl"
               className="mb-1.5 block text-sm font-medium text-foreground"
             >
-              Depo / Repo Linki
+              {t('Depo / Repo Linki')}
             </label>
             <Input id="repositoryUrl" {...register('repositoryUrl')} />
             {errors.repositoryUrl && (
@@ -205,20 +215,20 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
           {isEditMode && (
             <div>
               <label htmlFor="status" className="mb-1.5 block text-sm font-medium text-foreground">
-                Durum
+                {t('Durum')}
               </label>
               <Controller
                 control={control}
                 name="status"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select items={statusLabels} value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger id="status" className="w-full">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {statusOptions.map((status) => (
                         <SelectItem key={status} value={status}>
-                          {status}
+                          {statusLabels[status]}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -228,16 +238,38 @@ export function ProjectFormModal({ open, onOpenChange, project }: ProjectFormMod
             </div>
           )}
 
+          {/* Ingilizce alanlar istege bagli - kapali duruyor ki formu
+              kalabaliklastirmasin. */}
+          <details className="rounded-xl border border-border px-3 py-2">
+            <summary className="cursor-pointer text-sm font-medium text-muted-foreground">
+              {t('İngilizce karşılığı (isteğe bağlı)')}
+            </summary>
+            <div className="mt-3 space-y-3">
+              <div>
+                <label htmlFor="nameEn" className="mb-1.5 block text-sm font-medium text-foreground">
+                  {t('İngilizce proje adı')}
+                </label>
+                <Input id="nameEn" lang="en" {...register('nameEn')} />
+              </div>
+              <div>
+                <label htmlFor="descriptionEn" className="mb-1.5 block text-sm font-medium text-foreground">
+                  {t('İngilizce açıklama')}
+                </label>
+                <Textarea id="descriptionEn" lang="en" {...register('descriptionEn')} />
+              </div>
+            </div>
+          </details>
+
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={handleClose}>
-              İptal
+              {t('İptal')}
             </Button>
             <Button type="submit" disabled={mutation.isPending}>
               {mutation.isPending
-                ? 'Kaydediliyor...'
+                ? t('Kaydediliyor...')
                 : isEditMode
-                  ? 'Değişiklikleri Kaydet'
-                  : 'Proje Oluştur'}
+                  ? t('Değişiklikleri Kaydet')
+                  : t('Proje Oluştur')}
             </Button>
           </DialogFooter>
         </form>

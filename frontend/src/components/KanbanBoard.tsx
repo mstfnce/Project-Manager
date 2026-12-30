@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import {
   DndContext,
   MouseSensor,
@@ -15,10 +16,10 @@ import type { TaskResponse, TaskStatus } from '@/types/task'
 // Sutun sirasi, Turkce basliklar ve baslikta duran renkli nokta - backend'deki
 // WorkItemStatus enum sirasiyla birebir ayni (Todo -> InProgress -> Blocked -> Done).
 const columns: { status: TaskStatus; title: string; dotColor: string }[] = [
-  { status: 'Todo', title: 'Yapılacak', dotColor: 'bg-faint' },
-  { status: 'InProgress', title: 'Devam Ediyor', dotColor: 'bg-primary' },
-  { status: 'Blocked', title: 'Bloke', dotColor: 'bg-destructive' },
-  { status: 'Done', title: 'Tamamlandı', dotColor: 'bg-dot-done' },
+  { status: 'Todo', title: t('Yapılacak'), dotColor: 'bg-faint' },
+  { status: 'InProgress', title: t('Devam Ediyor'), dotColor: 'bg-primary' },
+  { status: 'Blocked', title: t('Bloke'), dotColor: 'bg-destructive' },
+  { status: 'Done', title: t('Tamamlandı'), dotColor: 'bg-dot-done' },
 ]
 
 interface KanbanColumnProps {
@@ -71,8 +72,8 @@ function KanbanColumn({
           <button
             type="button"
             onClick={onAddTask}
-            title="Görev ekle"
-            aria-label="Görev ekle"
+            title={t('Görev ekle')}
+            aria-label={t('Görev ekle')}
             className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-card hover:text-foreground"
           >
             <Plus className="size-[18px]" />
@@ -82,7 +83,7 @@ function KanbanColumn({
 
       <div className="flex flex-col gap-3">
         {tasks.length === 0 ? (
-          <p className="px-1.5 text-xs text-muted-foreground">Görev yok</p>
+          <p className="px-1.5 text-xs text-muted-foreground">{t('Görev yok')}</p>
         ) : (
           tasks.map((task) => {
             const subTasks = allTasks.filter((t) => t.parentTaskId === task.id)

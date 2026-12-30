@@ -1,3 +1,4 @@
+import { locale, t, pick } from '@/lib/i18n'
 import type { NoteResponse, NoteType } from '@/types/note'
 
 // Her not turunun rozet rengi - TaskCard'daki priorityColors ile ayni
@@ -11,11 +12,11 @@ export const noteTypeColors: Record<NoteType, string> = {
 }
 
 export const noteTypeLabels: Record<NoteType, string> = {
-  Decision: 'Karar',
-  Learning: 'Öğrenme',
-  Idea: 'Fikir',
-  Meeting: 'Toplantı',
-  General: 'Genel',
+  Decision: t('Karar'),
+  Learning: t('Öğrenme'),
+  Idea: t('Fikir'),
+  Meeting: t('Toplantı'),
+  General: t('Genel'),
 }
 
 interface NoteCardProps {
@@ -42,11 +43,11 @@ export function NoteCard({ note, isSelected, onClick }: NoteCardProps) {
           {noteTypeLabels[note.type]}
         </span>
         <span className="text-xs text-muted-foreground">
-          {new Date(note.createdAt).toLocaleDateString('tr-TR')}
+          {new Date(note.createdAt).toLocaleDateString(locale)}
         </span>
       </div>
 
-      <h4 className="line-clamp-2 text-sm font-medium text-foreground">{note.title}</h4>
+      <h4 className="line-clamp-2 text-sm font-medium text-foreground">{pick(note.title, note.titleEn)}</h4>
 
       {note.tags.length > 0 && (
         <div className="flex flex-wrap gap-1">

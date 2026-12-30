@@ -17,6 +17,8 @@ export interface ProjectResponse {
   taskCount: number
   completedTaskCount: number
   noteCount: number
+  nameEn?: string | null
+  descriptionEn?: string | null
 }
 
 // POST /api/projects bu sekli bekliyor - Id/Slug/Status/CreatedAt yok,
@@ -26,6 +28,8 @@ export interface CreateProjectRequest {
   description?: string | null
   techStack?: string[] | null
   repositoryUrl?: string | null
+  nameEn?: string | null
+  descriptionEn?: string | null
 }
 
 // PUT /api/projects/{id} bu sekli bekliyor - Create'ten farki Status'un
@@ -37,4 +41,6 @@ export interface UpdateProjectRequest {
   techStack?: string[] | null
   repositoryUrl?: string | null
   status: ProjectStatus
+  nameEn?: string | null
+  descriptionEn?: string | null
 }

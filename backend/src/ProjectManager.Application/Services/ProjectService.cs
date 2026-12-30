@@ -28,6 +28,8 @@ public class ProjectService
             Name = request.Name,
             Slug = slug,
             Description = request.Description,
+            NameEn = request.NameEn,
+            DescriptionEn = request.DescriptionEn,
             TechStack = request.TechStack ?? Array.Empty<string>(),
             RepositoryUrl = request.RepositoryUrl,
             Status = ProjectStatus.Planning,   // yeni proje her zaman Planning ile başlar
@@ -58,7 +60,9 @@ public class ProjectService
         // Alt görevler de sayılıyor - "proje %X bitti" tanımımız bu
         // (bkz. ROADMAP, Bölüm 8'den çıkan yapılacaklar).
         project.Tasks.Count(t => t.Status == WorkItemStatus.Done),
-        project.Notes.Count);
+        project.Notes.Count,
+        project.NameEn,
+        project.DescriptionEn);
 
     // --- Slug üretimi ---
 
@@ -125,6 +129,8 @@ public class ProjectService
 
         project.Name = request.Name;
         project.Description = request.Description;
+        project.NameEn = request.NameEn;
+        project.DescriptionEn = request.DescriptionEn;
         project.TechStack = request.TechStack ?? Array.Empty<string>();
         project.RepositoryUrl = request.RepositoryUrl;
         // Status DTO'da string geliyor (JSON'da enum'lar string yazılıyor),

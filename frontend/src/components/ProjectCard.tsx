@@ -1,3 +1,4 @@
+import { lang, t, pick } from '@/lib/i18n'
 import { CheckCircle2, Clock, FileText, Pencil, StickyNote, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { ProjectResponse, ProjectStatus } from '@/types/project'
@@ -25,11 +26,11 @@ const statusDotColors: Record<ProjectStatus, string> = {
 }
 
 export const statusLabels: Record<ProjectStatus, string> = {
-  Planning: 'Planlama',
-  Active: 'Aktif',
-  Paused: 'Duraklatıldı',
-  Completed: 'Tamamlandı',
-  Archived: 'Arşivlendi',
+  Planning: t('Planlama'),
+  Active: t('Aktif'),
+  Paused: t('Duraklatıldı'),
+  Completed: t('Tamamlandı'),
+  Archived: t('Arşivlendi'),
 }
 
 // Kart ikonu duruma gore degisiyor (mockup'taki gibi): tamamlanan projede
@@ -48,9 +49,9 @@ function formatRelativeDate(isoDate: string) {
   const diffMs = new Date(isoDate).getTime() - Date.now()
   const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24))
 
-  if (diffDays === 0) return 'Bugün'
+  if (diffDays === 0) return t('Bugün')
 
-  const formatter = new Intl.RelativeTimeFormat('tr', { numeric: 'auto' })
+  const formatter = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' })
   return formatter.format(diffDays, 'day')
 }
 
@@ -98,8 +99,8 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
               e.preventDefault()
               onEdit(project)
             }}
-            title="Projeyi düzenle"
-            aria-label="Projeyi düzenle"
+            title={t('Projeyi düzenle')}
+            aria-label={t('Projeyi düzenle')}
             className="text-faint hover:text-foreground"
           >
             <Pencil className="size-3.5" />
@@ -111,8 +112,8 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
               e.preventDefault()
               onDelete(project)
             }}
-            title="Projeyi sil"
-            aria-label="Projeyi sil"
+            title={t('Projeyi sil')}
+            aria-label={t('Projeyi sil')}
             className="text-faint hover:text-destructive"
           >
             <Trash2 className="size-3.5" />
@@ -131,9 +132,9 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
           hic etiket olmasa bile yerini koruyor - boylece farkli iceriklere
           sahip kartlarda ilerleme cubugu ve alt bilgi ayni hizada duruyor. */}
       <div>
-        <h3 className="truncate text-[14.5px] font-extrabold text-heading">{project.name}</h3>
+        <h3 className="truncate text-[14.5px] font-extrabold text-heading">{pick(project.name, project.nameEn)}</h3>
         <p className="mt-1 line-clamp-2 min-h-[37px] text-[12.3px] leading-[1.5] text-muted-foreground">
-          {project.description}
+          {pick(project.description, project.descriptionEn)}
         </p>
       </div>
 
@@ -155,7 +156,7 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
           {/* "acik gorev" degil "3/8 gorev": taskCount butun gorevleri sayiyor,
               acik olanlari degil - yanindaki yuzdeyle de boyle tutarli. */}
           <span>
-            {project.completedTaskCount}/{project.taskCount} görev
+            {t('{done}/{total} görev', { done: project.completedTaskCount, total: project.taskCount })}
           </span>
           <span className="text-[13px] text-heading">%{completionPercent}</span>
         </div>
@@ -170,7 +171,7 @@ export function ProjectCard({ project, onEdit, onDelete }: ProjectCardProps) {
       <div className="flex items-center justify-between border-t border-border pt-3 text-[11.5px] text-faint">
         <span className="flex items-center gap-1.5 font-semibold">
           <StickyNote className="size-3.5" />
-          {project.noteCount} not
+          {t('{count} not', { count: project.noteCount })}
         </span>
         <span>{formatRelativeDate(project.updatedAt)}</span>
       </div>

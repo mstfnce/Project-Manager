@@ -1,3 +1,4 @@
+import { locale, t, pick } from '@/lib/i18n'
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
@@ -29,12 +30,12 @@ import {
 import type { NoteType, NoteWithProjectResponse } from '@/types/note'
 
 const typeFilters: { value: NoteType | 'All'; label: string }[] = [
-  { value: 'All', label: 'Tümü' },
-  { value: 'Decision', label: 'Karar' },
-  { value: 'Learning', label: 'Öğrenme' },
-  { value: 'Idea', label: 'Fikir' },
-  { value: 'Meeting', label: 'Toplantı' },
-  { value: 'General', label: 'Genel' },
+  { value: 'All', label: t('Tümü') },
+  { value: 'Decision', label: t('Karar') },
+  { value: 'Learning', label: t('Öğrenme') },
+  { value: 'Idea', label: t('Fikir') },
+  { value: 'Meeting', label: t('Toplantı') },
+  { value: 'General', label: t('Genel') },
 ]
 
 // Onizleme icin markdown isaretlerini soken kucuk temizleyici. Icerigi
@@ -79,18 +80,18 @@ function NoteActionDialog({
     <Dialog open={note !== null} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{note?.title}</DialogTitle>
+          <DialogTitle>{pick(note?.title, note?.titleEn)}</DialogTitle>
           <DialogDescription>
-            Bu notu burada mı okumak istersin, yoksa ait olduğu projeye mi gidelim?
+            {t('Bu notu burada mı okumak istersin, yoksa ait olduğu projeye mi gidelim?')}
           </DialogDescription>
         </DialogHeader>
 
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onGoToProject}>
-            Projeye git
+            {t('Projeye git')}
           </Button>
           <Button type="button" onClick={onOpenHere}>
-            Burada aç
+            {t('Burada aç')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -120,9 +121,9 @@ function NoteContentDialog({ note, onOpenChange }: NoteContentDialogProps) {
                 {noteTypeLabels[note.type]}
               </span>
             )}
-            <span className="text-xs text-muted-foreground">{note?.projectName}</span>
+            <span className="text-xs text-muted-foreground">{pick(note?.projectName, note?.projectNameEn)}</span>
           </div>
-          <DialogTitle className="text-lg">{note?.title}</DialogTitle>
+          <DialogTitle className="text-lg">{pick(note?.title, note?.titleEn)}</DialogTitle>
         </DialogHeader>
 
         {/* Cok uzun notlarda modal ekrani asmasin diye icerik kendi icinde
@@ -143,7 +144,7 @@ function NoteContentDialog({ note, onOpenChange }: NoteContentDialogProps) {
             [&_input[type='checkbox']]:mr-1.5"
         >
           <ReactMarkdown remarkPlugins={[remarkGfm, remarkBreaks]}>
-            {note?.content ?? ''}
+            {pick(note?.content, note?.contentEn) ?? ''}
           </ReactMarkdown>
         </div>
       </DialogContent>
@@ -185,17 +186,20 @@ export function NotesPage() {
       note.title,
       note.content,
       note.projectName,
+      note.titleEn,
+      note.contentEn,
+      note.projectNameEn,
       ...note.tags,
     ])
     return typeMatches && projectMatches && searchMatches
   })
 
   if (isLoading) {
-    return <div className="p-4 sm:p-8 text-muted-foreground">Yükleniyor...</div>
+    return <div className="p-4 sm:p-8 text-muted-foreground">{t('Yükleniyor...')}</div>
   }
 
   if (error) {
-    return <div className="p-4 sm:p-8 text-destructive">Notlar yüklenemedi.</div>
+    return <div className="p-4 sm:p-8 text-destructive">{t('Notlar yüklenemedi.')}</div>
   }
 
   return (
@@ -203,11 +207,11 @@ export function NotesPage() {
       <div className="mb-5 flex items-start justify-between gap-4">
         <div>
           <div className="mb-1.5 text-[11.5px] font-bold uppercase tracking-[0.04em] text-brand">
-            Bilgi Bankası
+            {t('Bilgi Bankası')}
           </div>
-          <h1 className="text-[26px] font-extrabold tracking-tight text-heading">Notlar</h1>
+          <h1 className="text-[26px] font-extrabold tracking-tight text-heading">{t('Notlar')}</h1>
           <p className="mt-1 max-w-[52ch] text-[13.5px] text-muted-foreground">
-            Tüm projelerindeki kararlar, öğrenmeler ve fikirler tek listede — en yeni üstte.
+            {t('Tüm projelerindeki kararlar, öğrenmeler ve fikirler tek listede — en yeni üstte.')}
           </p>
         </div>
 
@@ -215,7 +219,7 @@ export function NotesPage() {
           <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2 text-[12.5px] font-bold text-muted-foreground shadow-sm">
             <StickyNote className="size-[15px] text-brand" />
             <span className="text-sm text-heading">{notes.length}</span>
-            Not
+            {t('Not')}
           </div>
           <button
             type="button"
@@ -223,7 +227,7 @@ export function NotesPage() {
             className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-[13px] font-bold text-primary-foreground shadow-sm hover:bg-primary/90"
           >
             <Plus className="size-[15px]" />
-            Yeni Not
+            {t('Yeni Not')}
           </button>
         </div>
       </div>
@@ -235,8 +239,8 @@ export function NotesPage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Notlarda ara..."
-            aria-label="Notlarda ara"
+            placeholder={t('Notlarda ara...')}
+            aria-label={t('Notlarda ara')}
             className="w-full bg-transparent text-foreground outline-none placeholder:text-faint"
           />
         </label>
@@ -244,6 +248,10 @@ export function NotesPage() {
         <div className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2 text-[12.5px] font-bold text-muted-foreground">
           <FolderOpen className="size-3.5 shrink-0" />
           <Select
+            items={[
+              { value: 'All', label: t('Tüm projeler') },
+              ...projects.map((project) => ({ value: String(project.id), label: pick(project.name, project.nameEn) })),
+            ]}
             value={String(projectFilter)}
             onValueChange={(value) =>
               setProjectFilter(value === 'All' ? 'All' : Number(value))
@@ -253,10 +261,10 @@ export function NotesPage() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="All">Tüm projeler</SelectItem>
+              <SelectItem value="All">{t('Tüm projeler')}</SelectItem>
               {projects.map((project) => (
                 <SelectItem key={project.id} value={String(project.id)}>
-                  {project.name}
+                  {pick(project.name, project.nameEn)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -292,7 +300,7 @@ export function NotesPage() {
 
       {filteredNotes.length === 0 ? (
         <div className="text-muted-foreground">
-          {notes.length === 0 ? 'Henüz not yok.' : 'Bu filtreye uyan not yok.'}
+          {notes.length === 0 ? t('Henüz not yok.') : t('Bu filtreye uyan not yok.')}
         </div>
       ) : (
         <div className="flex flex-col gap-3">
@@ -306,7 +314,7 @@ export function NotesPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-brand">
                   <FolderOpen className="size-3" />
-                  {note.projectName}
+                  {pick(note.projectName, note.projectNameEn)}
                 </span>
                 <span
                   className={`rounded-full px-2.5 py-1 text-[10.5px] font-bold ${noteTypeColors[note.type]}`}
@@ -314,17 +322,17 @@ export function NotesPage() {
                   {noteTypeLabels[note.type]}
                 </span>
                 <span className="ml-auto text-[11.5px] text-faint">
-                  {new Date(note.createdAt).toLocaleDateString('tr-TR')}
+                  {new Date(note.createdAt).toLocaleDateString(locale)}
                 </span>
               </div>
 
-              <div className="text-[15px] font-bold text-heading">{note.title}</div>
+              <div className="text-[15px] font-bold text-heading">{pick(note.title, note.titleEn)}</div>
 
               {/* Onizlemede markdown render etmiyoruz - 2 satira kirpilmis HTML
                   bozuk gorunurdu; onun yerine isaretleri soküp duz metin
                   gosteriyoruz (bkz. toPlainPreview). */}
               <p className="line-clamp-2 max-w-[88ch] text-[13px] leading-relaxed text-muted-foreground">
-                {toPlainPreview(note.content)}
+                {toPlainPreview(pick(note.content, note.contentEn))}
               </p>
 
               {note.tags.length > 0 && (

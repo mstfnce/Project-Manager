@@ -1,3 +1,4 @@
+import { locale, t, pick } from '@/lib/i18n'
 import { FolderKanban, ListChecks, Rocket } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,7 +9,7 @@ import { statusColors, statusLabels } from '@/components/ProjectCard'
 import type { ProjectStatus } from '@/types/project'
 
 const statusFilters: { value: ProjectStatus | 'All'; label: string }[] = [
-  { value: 'All', label: 'Tümü' },
+  { value: 'All', label: t('Tümü') },
   { value: 'Active', label: statusLabels.Active },
   { value: 'Planning', label: statusLabels.Planning },
   { value: 'Paused', label: statusLabels.Paused },
@@ -21,9 +22,9 @@ const statusFilters: { value: ProjectStatus | 'All'; label: string }[] = [
 // uydurmuyoruz, bu sayfa icin mockup olmadigi icin mevcut token'lara
 // sadik kaliyoruz (bkz. CLAUDE.md "renk" kurali).
 const statCards = [
-  { key: 'totalProjects', label: 'Toplam Proje', icon: FolderKanban },
-  { key: 'activeProjects', label: 'Aktif Proje', icon: Rocket },
-  { key: 'activeTaskCount', label: 'Aktif Görev', icon: ListChecks },
+  { key: 'totalProjects', label: t('Toplam Proje'), icon: FolderKanban },
+  { key: 'activeProjects', label: t('Aktif Proje'), icon: Rocket },
+  { key: 'activeTaskCount', label: t('Aktif Görev'), icon: ListChecks },
 ] as const
 
 export function DashboardPage() {
@@ -55,11 +56,11 @@ export function DashboardPage() {
         })
 
   if (isLoading) {
-    return <div className="p-4 sm:p-8 text-muted-foreground">Yükleniyor...</div>
+    return <div className="p-4 sm:p-8 text-muted-foreground">{t('Yükleniyor...')}</div>
   }
 
   if (error) {
-    return <div className="p-4 sm:p-8 text-destructive">Özet yüklenemedi.</div>
+    return <div className="p-4 sm:p-8 text-destructive">{t('Özet yüklenemedi.')}</div>
   }
 
   const summary = data?.data
@@ -70,7 +71,7 @@ export function DashboardPage() {
       <div className="mb-6">
         <h1 className="text-xl font-semibold text-heading">PDKS</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Proje Denetleme Kontrol Sistemi — projelerini, görevlerini ve notlarını tek yerden takip et.
+          {t('Proje Denetleme Kontrol Sistemi — projelerini, görevlerini ve notlarını tek yerden takip et.')}
         </p>
       </div>
 
@@ -95,10 +96,10 @@ export function DashboardPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <h2 className="mb-3 font-semibold text-heading">Yaklaşan Son Tarihler</h2>
+          <h2 className="mb-3 font-semibold text-heading">{t('Yaklaşan Son Tarihler')}</h2>
 
           {upcomingDeadlines.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Yaklaşan bir deadline yok.</p>
+            <p className="text-sm text-muted-foreground">{t('Yaklaşan bir deadline yok.')}</p>
           ) : (
             <ul className="divide-y divide-border">
               {upcomingDeadlines.map((task) => {
@@ -114,9 +115,9 @@ export function DashboardPage() {
                       className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 text-sm hover:bg-muted"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-foreground">{task.taskTitle}</p>
+                        <p className="truncate font-medium text-foreground">{pick(task.taskTitle, task.taskTitleEn)}</p>
                         <p className="truncate text-xs text-muted-foreground">
-                          {task.projectName}
+                          {pick(task.projectName, task.projectNameEn)}
                         </p>
                       </div>
                       <span
@@ -124,8 +125,8 @@ export function DashboardPage() {
                           isOverdue ? 'text-destructive' : 'text-muted-foreground'
                         }`}
                       >
-                        {isOverdue ? 'Gecikti · ' : ''}
-                        {new Date(task.dueDate).toLocaleDateString('tr-TR', {
+                        {isOverdue ? t('Gecikti · ') : ''}
+                        {new Date(task.dueDate).toLocaleDateString(locale, {
                           day: 'numeric',
                           month: 'short',
                         })}
@@ -140,9 +141,9 @@ export function DashboardPage() {
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-semibold text-heading">Proje İlerlemesi</h2>
+            <h2 className="font-semibold text-heading">{t('Proje İlerlemesi')}</h2>
             <Link to="/projects" className="text-xs font-medium text-brand hover:underline">
-              Tümünü gör
+              {t('Tümünü gör')}
             </Link>
           </div>
 
@@ -164,7 +165,7 @@ export function DashboardPage() {
           </div>
 
           {sortedProjects.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Henüz proje yok.</p>
+            <p className="text-sm text-muted-foreground">{t('Henüz proje yok.')}</p>
           ) : (
             <ul className="flex flex-col gap-4">
               {sortedProjects.map((project) => {
@@ -180,7 +181,7 @@ export function DashboardPage() {
                     <Link to={`/projects/${project.id}`} className="block group">
                       <div className="mb-1.5 flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-medium text-foreground group-hover:text-primary">
-                          {project.name}
+                          {pick(project.name, project.nameEn)}
                         </span>
                         <span
                           className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${statusColors[project.status]}`}
@@ -190,7 +191,7 @@ export function DashboardPage() {
                       </div>
 
                       {percent === null ? (
-                        <p className="text-xs text-muted-foreground">Henüz görev yok</p>
+                        <p className="text-xs text-muted-foreground">{t('Henüz görev yok')}</p>
                       ) : (
                         <div className="flex items-center gap-2">
                           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">

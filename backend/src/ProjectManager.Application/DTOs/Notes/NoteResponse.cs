@@ -15,4 +15,5 @@ public record NoteResponse(
     string Type,
     string[] Tags,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    string? TitleEn = null, string? ContentEn = null);

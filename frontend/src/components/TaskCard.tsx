@@ -1,3 +1,4 @@
+import { locale, t, pick } from '@/lib/i18n'
 import { useDraggable } from '@dnd-kit/core'
 import { CalendarDays, CheckCircle2, ListChecks } from 'lucide-react'
 import type { TaskPriorityLevel, TaskResponse } from '@/types/task'
@@ -12,16 +13,16 @@ export const priorityColors: Record<TaskPriorityLevel, string> = {
 }
 
 export const priorityLabels: Record<TaskPriorityLevel, string> = {
-  Low: 'Düşük',
-  Medium: 'Orta',
-  High: 'Yüksek',
-  Critical: 'Kritik',
+  Low: t('Düşük'),
+  Medium: t('Orta'),
+  High: t('Yüksek'),
+  Critical: t('Kritik'),
 }
 
 // "18 Eki" gibi kisa tarih - kart dar oldugu icin 10.09.2026 yerine bunu
 // kullaniyoruz, referans tasarimda da boyle.
 function formatShortDate(value: string) {
-  return new Date(value).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+  return new Date(value).toLocaleDateString(locale, { day: 'numeric', month: 'short' })
 }
 
 interface TaskCardProps {
@@ -73,7 +74,7 @@ export function TaskCard({ task, onClick, subTaskTotal, subTaskDone }: TaskCardP
           // "Tamamlandı" rozeti koyuyoruz.
           <span className="flex items-center gap-1 rounded-md bg-tone-green px-2 py-0.5 text-[11px] font-bold text-tone-green-fg">
             <CheckCircle2 className="size-3" />
-            Tamamlandı
+            {t('Tamamlandı')}
           </span>
         ) : (
           <span
@@ -97,13 +98,13 @@ export function TaskCard({ task, onClick, subTaskTotal, subTaskDone }: TaskCardP
             isDone ? 'text-muted-foreground line-through' : 'text-heading'
           }`}
         >
-          {task.title}
+          {pick(task.title, task.titleEn)}
         </h4>
 
         {task.description && (
           // line-clamp-2: uzun aciklama karti sismesin, iki satirda kesilsin.
           <p className="line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
-            {task.description}
+            {pick(task.description, task.descriptionEn)}
           </p>
         )}
       </div>
@@ -111,7 +112,7 @@ export function TaskCard({ task, onClick, subTaskTotal, subTaskDone }: TaskCardP
       {isDone && task.completedAt ? (
         <span className="flex w-fit items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-[11.5px] font-semibold text-brand">
           <CheckCircle2 className="size-3.5" />
-          {formatShortDate(task.completedAt)} bitti
+          {t('{date} bitti', { date: formatShortDate(task.completedAt) })}
         </span>
       ) : (
         task.dueDate && (

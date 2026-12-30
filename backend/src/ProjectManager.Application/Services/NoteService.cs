@@ -57,6 +57,8 @@ public class NoteService
             ProjectId = projectId,
             Title = request.Title,
             Content = request.Content,
+            TitleEn = request.TitleEn,
+            ContentEn = request.ContentEn,
             Type = Enum.Parse<NoteType>(request.Type),
             Tags = request.Tags,
             CreatedAt = DateTime.UtcNow,
@@ -76,6 +78,8 @@ public class NoteService
 
         note.Title = request.Title;
         note.Content = request.Content;
+        note.TitleEn = request.TitleEn;
+        note.ContentEn = request.ContentEn;
         note.Type = Enum.Parse<NoteType>(request.Type);
         note.Tags = request.Tags;
         note.UpdatedAt = DateTime.UtcNow;
@@ -99,12 +103,14 @@ public class NoteService
 
     private static NoteResponse ToResponse(Note note) =>
         new(note.Id, note.ProjectId, note.Title, note.Content,
-            note.Type.ToString(), note.Tags, note.CreatedAt, note.UpdatedAt);
+            note.Type.ToString(), note.Tags, note.CreatedAt, note.UpdatedAt,
+            note.TitleEn, note.ContentEn);
 
     // NoteResponse'un ProjectName'li hali. note.Project burada null degil,
     // cunku NoteRepository.GetAllAsync() .Include(n => n.Project) ile cekiyor -
     // o Include olmasaydi navigation property doldurulmamis (null) gelirdi.
     private static NoteWithProjectResponse ToResponseWithProject(Note note) =>
         new(note.Id, note.ProjectId, note.Project.Name, note.Title, note.Content,
-            note.Type.ToString(), note.Tags, note.CreatedAt, note.UpdatedAt);
+            note.Type.ToString(), note.Tags, note.CreatedAt, note.UpdatedAt,
+            note.TitleEn, note.ContentEn, note.Project.NameEn);
 }

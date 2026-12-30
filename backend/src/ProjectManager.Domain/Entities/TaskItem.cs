@@ -9,6 +9,8 @@ public class TaskItem
     public int ProjectId { get; set; }   // foreign key -> Projects tablosu
     public string Title { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public string? TitleEn { get; set; }
+    public string? DescriptionEn { get; set; }
     public WorkItemStatus Status { get; set; } = WorkItemStatus.Todo;    // hangi kanban sütunu
     public TaskPriority Priority { get; set; } = TaskPriority.Medium;
     public DateTime? DueDate { get; set; }       // opsiyonel son tarih

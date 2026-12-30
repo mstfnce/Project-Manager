@@ -1,3 +1,4 @@
+import { lang, locale, t, pick } from '@/lib/i18n'
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, ChevronDown, Minus, Plus, Search, X } from 'lucide-react'
@@ -24,7 +25,7 @@ function StatusBox({ task, onToggle }: { task: TaskResponse; onToggle: () => voi
       type="button"
       role="checkbox"
       aria-checked={task.status === 'Done' ? true : task.status === 'InProgress' ? 'mixed' : false}
-      aria-label={task.title}
+      aria-label={pick(task.title, task.titleEn)}
       onClick={onToggle}
       className={`mt-[3px] grid size-4 shrink-0 place-items-center rounded-[4px] border-[1.5px] ${styles[task.status]}`}
     >
@@ -44,16 +45,16 @@ function TaskMeta({ task }: { task: TaskResponse }) {
 
   return (
     <>
-      {task.status === 'InProgress' && <span className="ml-2 text-xs text-brand">devam ediyor</span>}
-      {task.status === 'Blocked' && <span className="ml-2 text-xs text-destructive">bloke</span>}
+      {task.status === 'InProgress' && <span className="ml-2 text-xs text-brand">{t('devam ediyor')}</span>}
+      {task.status === 'Blocked' && <span className="ml-2 text-xs text-destructive">{t('bloke')}</span>}
       {isUrgent && (
         <span className="ml-2 text-xs font-semibold text-tone-amber-fg">
-          {priorityLabels[task.priority].toLocaleLowerCase('tr')} öncelik
+          {t('{priority} öncelik', { priority: priorityLabels[task.priority].toLocaleLowerCase(lang) })}
         </span>
       )}
       {task.dueDate && (
         <span className="ml-2 text-xs text-muted-foreground">
-          {new Date(task.dueDate).toLocaleDateString('tr-TR')}
+          {new Date(task.dueDate).toLocaleDateString(locale)}
         </span>
       )}
     </>
@@ -81,13 +82,13 @@ function TaskLine({ task, onToggle, isHeading = false }: TaskLineProps) {
                   : 'text-foreground'
             }
           >
-            {task.title}
+            {pick(task.title, task.titleEn)}
           </span>
           <TaskMeta task={task} />
         </p>
         {task.description && (
           <p className="max-w-[80ch] whitespace-pre-line text-[13px] leading-relaxed text-muted-foreground">
-            {task.description}
+            {pick(task.description, task.descriptionEn)}
           </p>
         )}
       </div>
@@ -172,8 +173,8 @@ function MainTaskBlock({
         <button
           type="button"
           onClick={startAdding}
-          title="Alt görev ekle"
-          aria-label={`${task.title} için alt görev ekle`}
+          title={t('Alt görev ekle')}
+          aria-label={t('{title} için alt görev ekle', { title: pick(task.title, task.titleEn) })}
           className="mt-0.5 grid size-5 shrink-0 place-items-center rounded text-faint opacity-0 hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100"
         >
           <Plus className="size-4" />
@@ -184,7 +185,7 @@ function MainTaskBlock({
             type="button"
             onClick={() => setIsCollapsed(!isCollapsed)}
             aria-expanded={!isCollapsed}
-            aria-label={`${task.title} alt görevleri`}
+            aria-label={t('{title} alt görevleri', { title: pick(task.title, task.titleEn) })}
             className="flex shrink-0 items-center gap-2 rounded text-faint hover:text-foreground"
           >
             <ProgressRing done={doneCount} total={totalCount} />
@@ -215,8 +216,8 @@ function MainTaskBlock({
                 }}
                 // Baska yere tiklayinca da eklensin, Enter sart olmasin.
                 onBlur={handleSubmit}
-                placeholder="Alt görev başlığı..."
-                aria-label="Alt görev başlığı"
+                placeholder={t('Alt görev başlığı...')}
+                aria-label={t('Alt görev başlığı')}
                 className="w-full border-b border-border bg-transparent py-0.5 text-sm text-foreground outline-none focus:border-primary"
               />
             </li>
@@ -230,12 +231,12 @@ function MainTaskBlock({
 type Filter = 'all' | 'inProgress' | 'blocked' | 'urgent'
 
 const filters: { value: Filter; label: string; matches: (task: TaskResponse) => boolean }[] = [
-  { value: 'all', label: 'Tümü', matches: () => true },
-  { value: 'inProgress', label: 'Devam eden', matches: (t) => t.status === 'InProgress' },
-  { value: 'blocked', label: 'Bloke', matches: (t) => t.status === 'Blocked' },
+  { value: 'all', label: t('Tümü'), matches: () => true },
+  { value: 'inProgress', label: t('Devam eden'), matches: (t) => t.status === 'InProgress' },
+  { value: 'blocked', label: t('Bloke'), matches: (t) => t.status === 'Blocked' },
   {
     value: 'urgent',
-    label: 'Yüksek öncelik',
+    label: t('Yüksek öncelik'),
     matches: (t) => t.priority === 'High' || t.priority === 'Critical',
   },
 ]
@@ -266,7 +267,7 @@ export function TaskListView({ tasks, projectId, onAddTask }: TaskListViewProps)
   const openTasks = tasks.filter((task) => task.status !== 'Done')
   const activeFilter = filters.find((f) => f.value === filter)!
   const matchesText = (task: TaskResponse) =>
-    matchesSearch(search, [task.title, task.description])
+    matchesSearch(search, [task.title, task.description, task.titleEn, task.descriptionEn])
   const isFiltering = search.trim() !== '' || filter !== 'all'
 
   const blocks = tasks
@@ -311,8 +312,8 @@ export function TaskListView({ tasks, projectId, onAddTask }: TaskListViewProps)
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Görevlerde ara..."
-                aria-label="Görevlerde ara"
+                placeholder={t('Görevlerde ara...')}
+                aria-label={t('Görevlerde ara')}
                 className="w-full bg-transparent py-1 text-sm text-foreground outline-none placeholder:text-faint"
               />
             </label>
@@ -356,7 +357,7 @@ export function TaskListView({ tasks, projectId, onAddTask }: TaskListViewProps)
               </ul>
             ) : (
               <p className="px-2 py-8 text-center text-sm text-muted-foreground">
-                {isFiltering ? 'Bu filtreye uyan açık görev yok.' : 'Açık görev kalmadı.'}
+                {isFiltering ? t('Bu filtreye uyan açık görev yok.') : t('Açık görev kalmadı.')}
               </p>
             )}
           </div>
@@ -367,22 +368,22 @@ export function TaskListView({ tasks, projectId, onAddTask }: TaskListViewProps)
             className="flex w-full items-center gap-3 border-t border-border px-4 py-3 text-sm font-medium text-muted-foreground hover:bg-muted/60 hover:text-foreground sm:px-5"
           >
             <Plus className="size-4" />
-            Görev ekle
+            {t('Görev ekle')}
           </button>
         </section>
 
         <aside
-          aria-label="Tamamlanan görevler"
+          aria-label={t('Tamamlanan görevler')}
           className="rounded-2xl bg-muted/60 px-4 py-4"
         >
           <h2 className="mb-2 flex items-baseline justify-between text-sm font-bold text-heading">
-            Tamamlananlar
+            {t('Tamamlananlar')}
             <span className="text-xs tabular-nums text-muted-foreground">{doneTasks.length}</span>
           </h2>
 
           {doneTasks.length === 0 ? (
             <p className="text-[13px] text-muted-foreground">
-              {search ? 'Aramaya uyan yok.' : 'Henüz biten görev yok.'}
+              {search ? t('Aramaya uyan yok.') : t('Henüz biten görev yok.')}
             </p>
           ) : (
             <ul className="flex flex-col gap-2.5">
@@ -390,7 +391,7 @@ export function TaskListView({ tasks, projectId, onAddTask }: TaskListViewProps)
                 <li key={task.id} className="flex items-start gap-3">
                   <StatusBox task={task} onToggle={() => toggleDone(task)} />
                   <p className="min-w-0 break-words text-[13px] leading-relaxed text-muted-foreground">
-                    {task.title}
+                    {pick(task.title, task.titleEn)}
                   </p>
                 </li>
               ))}
@@ -403,7 +404,7 @@ export function TaskListView({ tasks, projectId, onAddTask }: TaskListViewProps)
               onClick={() => setShowAllDone(!showAllDone)}
               className="mt-3 text-xs font-semibold text-brand hover:underline"
             >
-              {showAllDone ? 'Daha az göster' : `${doneTasks.length - DONE_PREVIEW} tane daha göster`}
+              {showAllDone ? t('Daha az göster') : t('{count} tane daha göster', { count: doneTasks.length - DONE_PREVIEW })}
             </button>
           )}
         </aside>

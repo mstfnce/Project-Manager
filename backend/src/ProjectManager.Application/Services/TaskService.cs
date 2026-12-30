@@ -64,6 +64,8 @@ public class TaskService
             ProjectId = projectId,
             Title = request.Title,
             Description = request.Description,
+            TitleEn = request.TitleEn,
+            DescriptionEn = request.DescriptionEn,
             Status = WorkItemStatus.Todo,   // yeni görev her zaman Todo sütununda doğar
             Priority = Enum.Parse<TaskPriority>(request.Priority),
             DueDate = ToUtc(request.DueDate),
@@ -100,6 +102,8 @@ public class TaskService
 
         task.Title = request.Title;
         task.Description = request.Description;
+        task.TitleEn = request.TitleEn;
+        task.DescriptionEn = request.DescriptionEn;
         task.Priority = Enum.Parse<TaskPriority>(request.Priority);
         task.DueDate = ToUtc(request.DueDate);
         task.ParentTaskId = request.ParentTaskId;
@@ -183,5 +187,6 @@ public class TaskService
             task.Status.ToString(), task.Priority.ToString(),
             task.DueDate, task.CompletedAt, task.Order,
             task.CreatedAt, task.UpdatedAt,
-            task.ParentTaskId);
+            task.ParentTaskId,
+            task.TitleEn, task.DescriptionEn);
 }

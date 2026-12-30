@@ -12,6 +12,8 @@ export interface NoteResponse {
   tags: string[]
   createdAt: string
   updatedAt: string
+  titleEn?: string | null
+  contentEn?: string | null
 }
 
 // GET /api/notes bu sekli donuyor - NoteResponse ile ayni, sadece hangi
@@ -19,6 +21,7 @@ export interface NoteResponse {
 // NoteWithProjectResponse.cs record'una birebir karsilik gelir.
 export interface NoteWithProjectResponse extends NoteResponse {
   projectName: string
+  projectNameEn?: string | null
 }
 
 // POST /api/projects/{projectId}/notes bu sekli bekliyor - ProjectId
@@ -28,6 +31,8 @@ export interface CreateNoteRequest {
   content: string
   type: NoteType
   tags: string[]
+  titleEn?: string | null
+  contentEn?: string | null
 }
 
 // PUT /api/notes/{id} bu sekli bekliyor - Create ile ayni alanlar,
@@ -38,4 +43,6 @@ export interface UpdateNoteRequest {
   content: string
   type: NoteType
   tags: string[]
+  titleEn?: string | null
+  contentEn?: string | null
 }

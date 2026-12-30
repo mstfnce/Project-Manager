@@ -9,6 +9,8 @@ public class Note
     public int ProjectId { get; set; }   // foreign key -> Projects tablosu
     public string Title { get; set; } = string.Empty;
     public string Content { get; set; } = string.Empty;   // markdown metin
+    public string? TitleEn { get; set; }
+    public string? ContentEn { get; set; }
     public NoteType Type { get; set; } = NoteType.General;
     public string[] Tags { get; set; } = [];   // serbest metin etiketler, örn: ["auth", "postgresql"]
     public DateTime CreatedAt { get; set; }

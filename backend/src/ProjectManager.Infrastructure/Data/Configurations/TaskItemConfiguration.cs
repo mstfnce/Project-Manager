@@ -11,6 +11,7 @@ public class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
     public void Configure(EntityTypeBuilder<TaskItem> builder)
     {
         builder.Property(t => t.Title).IsRequired().HasMaxLength(300);
+        builder.Property(t => t.TitleEn).HasMaxLength(300);
         builder.Property(t => t.Status).HasConversion<int>();     // enum -> int sütun
         builder.Property(t => t.Priority).HasConversion<int>();
         // Kendine referans: bir gorev baska bir gorevin altinda olabilir.

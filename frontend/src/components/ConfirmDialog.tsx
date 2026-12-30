@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n'
 import { AlertTriangle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,7 +27,7 @@ export function ConfirmDialog({
   onOpenChange,
   title,
   description,
-  confirmLabel = 'Sil',
+  confirmLabel = t('Sil'),
   onConfirm,
 }: ConfirmDialogProps) {
   function handleConfirm() {
@@ -49,7 +50,7 @@ export function ConfirmDialog({
 
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
-            İptal
+            {t('İptal')}
           </Button>
           <Button
             type="button"

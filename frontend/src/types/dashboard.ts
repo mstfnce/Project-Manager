@@ -7,6 +7,8 @@ export interface UpcomingTaskResponse {
   projectId: number
   projectName: string
   dueDate: string
+  taskTitleEn?: string | null
+  projectNameEn?: string | null
 }
 
 // GET /api/dashboard/summary bu sekli donuyor.

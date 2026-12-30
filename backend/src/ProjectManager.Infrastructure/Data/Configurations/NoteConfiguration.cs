@@ -10,6 +10,7 @@ public class NoteConfiguration : IEntityTypeConfiguration<Note>
     public void Configure(EntityTypeBuilder<Note> builder)
     {
         builder.Property(n => n.Title).IsRequired().HasMaxLength(300);
+        builder.Property(n => n.TitleEn).HasMaxLength(300);
         builder.Property(n => n.Type).HasConversion<int>();
     }
 }

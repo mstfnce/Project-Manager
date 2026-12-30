@@ -7,4 +7,5 @@ public record UpcomingTaskResponse(
     string TaskTitle,
     int ProjectId,
     string ProjectName,
-    DateTime DueDate);
+    DateTime DueDate,
+    string? TaskTitleEn = null, string? ProjectNameEn = null);

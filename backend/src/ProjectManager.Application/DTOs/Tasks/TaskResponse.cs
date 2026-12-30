@@ -19,4 +19,5 @@ public record TaskResponse(
     int Order,
     DateTime CreatedAt,
     DateTime UpdatedAt,
-    int? ParentTaskId);   // null = ana gorev, doluysa bu bir alt gorev
+    int? ParentTaskId,   // null = ana gorev, doluysa bu bir alt gorev
+    string? TitleEn = null, string? DescriptionEn = null);

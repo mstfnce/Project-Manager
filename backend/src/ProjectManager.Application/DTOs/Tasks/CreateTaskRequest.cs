@@ -7,4 +7,5 @@ namespace ProjectManager.Application.DTOs.Tasks;
 // ParentTaskId opsiyonel: doluysa bu bir alt gorev, null ise ana gorev.
 public record CreateTaskRequest(
     string Title, string? Description, string Priority, DateTime? DueDate,
-    int? ParentTaskId);
+    int? ParentTaskId,
+    string? TitleEn = null, string? DescriptionEn = null);
