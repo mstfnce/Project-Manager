@@ -16,19 +16,19 @@ import type { TaskResponse } from '@/types/task'
 
 // Durum rozeti renkleri - ProjectCard'daki ile ayni hex degerler.
 const statusColors: Record<ProjectStatus, string> = {
-  Planning: 'bg-[#EEF1F5] text-[#52606D]',
-  Active: 'bg-[#DCE9FF] text-[#1E2A4A]',
-  Paused: 'bg-[#FBEEDD] text-[#A05A16]',
-  Completed: 'bg-[#E1F3E9] text-[#1E7A4C]',
-  Archived: 'bg-[#E9ECF2] text-[#6B7690]',
+  Planning: 'bg-tone-slate text-tone-slate-fg',
+  Active: 'bg-tone-blue text-tone-blue-fg',
+  Paused: 'bg-tone-amber text-tone-amber-fg',
+  Completed: 'bg-tone-green text-tone-green-fg',
+  Archived: 'bg-tone-gray text-tone-gray-fg',
 }
 
 const statusDotColors: Record<ProjectStatus, string> = {
-  Planning: 'bg-[#52606D]',
-  Active: 'bg-[#44617E]',
-  Paused: 'bg-[#A05A16]',
-  Completed: 'bg-[#1E7A4C]',
-  Archived: 'bg-[#6B7690]',
+  Planning: 'bg-tone-slate-fg',
+  Active: 'bg-brand',
+  Paused: 'bg-tone-amber-fg',
+  Completed: 'bg-tone-green-fg',
+  Archived: 'bg-tone-gray-fg',
 }
 
 const statusLabels: Record<ProjectStatus, string> = {

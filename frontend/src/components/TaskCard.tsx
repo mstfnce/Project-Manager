@@ -5,10 +5,10 @@ import type { TaskPriorityLevel, TaskResponse } from '@/types/task'
 // Her onceligin rozet rengi - Takip tasarim sistemindeki hex degerlerle
 // birebir (ProjectCard'daki statusColors ile ayni desen/gerekce).
 export const priorityColors: Record<TaskPriorityLevel, string> = {
-  Low: 'bg-[#EEF1F5] text-[#52606D]',
-  Medium: 'bg-[#E5F0FA] text-[#2C5A82]',
-  High: 'bg-[#FBEEDD] text-[#A05A16]',
-  Critical: 'bg-[#FCE7EA] text-[#A3283F]',
+  Low: 'bg-tone-slate text-tone-slate-fg',
+  Medium: 'bg-tone-sky text-tone-sky-fg',
+  High: 'bg-tone-amber text-tone-amber-fg',
+  Critical: 'bg-tone-red text-tone-red-fg',
 }
 
 export const priorityLabels: Record<TaskPriorityLevel, string> = {
@@ -71,7 +71,7 @@ export function TaskCard({ task, onClick, subTaskTotal, subTaskDone }: TaskCardP
         {isDone ? (
           // Biten gorevde oncelik rozeti artik bilgi tasimiyor - yerine
           // "Tamamlandı" rozeti koyuyoruz.
-          <span className="flex items-center gap-1 rounded-md bg-[#E1F3E9] px-2 py-0.5 text-[11px] font-bold text-[#1E7A4C]">
+          <span className="flex items-center gap-1 rounded-md bg-tone-green px-2 py-0.5 text-[11px] font-bold text-tone-green-fg">
             <CheckCircle2 className="size-3" />
             Tamamlandı
           </span>

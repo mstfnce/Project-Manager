@@ -15,10 +15,10 @@ import type { TaskResponse, TaskStatus } from '@/types/task'
 // Sutun sirasi, Turkce basliklar ve baslikta duran renkli nokta - backend'deki
 // WorkItemStatus enum sirasiyla birebir ayni (Todo -> InProgress -> Blocked -> Done).
 const columns: { status: TaskStatus; title: string; dotColor: string }[] = [
-  { status: 'Todo', title: 'Yapılacak', dotColor: 'bg-[#8A8B92]' },
-  { status: 'InProgress', title: 'Devam Ediyor', dotColor: 'bg-[#1E2A4A]' },
-  { status: 'Blocked', title: 'Bloke', dotColor: 'bg-[#BA1A1A]' },
-  { status: 'Done', title: 'Tamamlandı', dotColor: 'bg-[#A9C7E8]' },
+  { status: 'Todo', title: 'Yapılacak', dotColor: 'bg-faint' },
+  { status: 'InProgress', title: 'Devam Ediyor', dotColor: 'bg-primary' },
+  { status: 'Blocked', title: 'Bloke', dotColor: 'bg-destructive' },
+  { status: 'Done', title: 'Tamamlandı', dotColor: 'bg-dot-done' },
 ]
 
 interface KanbanColumnProps {

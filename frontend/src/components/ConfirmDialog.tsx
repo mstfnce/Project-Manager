@@ -54,7 +54,7 @@ export function ConfirmDialog({
           <Button
             type="button"
             onClick={handleConfirm}
-            className="bg-destructive text-white hover:bg-destructive/90"
+            className="bg-destructive text-white hover:bg-destructive/90 dark:text-primary-foreground"
           >
             {confirmLabel}
           </Button>

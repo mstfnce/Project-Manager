@@ -3,11 +3,11 @@ import type { NoteResponse, NoteType } from '@/types/note'
 // Her not turunun rozet rengi - TaskCard'daki priorityColors ile ayni
 // desen/gerekce (Takip tasarim sistemindeki hex degerlerle birebir).
 export const noteTypeColors: Record<NoteType, string> = {
-  Decision: 'bg-[#DCE9FF] text-[#1E2A4A]',
-  Learning: 'bg-[#E5F0FA] text-[#2C5A82]',
-  Idea: 'bg-[#FBEEDD] text-[#A05A16]',
-  Meeting: 'bg-[#ECE8F7] text-[#574A85]',
-  General: 'bg-[#EEF1F5] text-[#52606D]',
+  Decision: 'bg-tone-blue text-tone-blue-fg',
+  Learning: 'bg-tone-sky text-tone-sky-fg',
+  Idea: 'bg-tone-amber text-tone-amber-fg',
+  Meeting: 'bg-tone-violet text-tone-violet-fg',
+  General: 'bg-tone-slate text-tone-slate-fg',
 }
 
 export const noteTypeLabels: Record<NoteType, string> = {

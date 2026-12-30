@@ -6,10 +6,10 @@
 @custom-variant dark (&:is(.dark *));
 
 /* Takip tasarim sistemi - docs/design/stitch-projeler/ altindaki mockup'lardan
-   birebir alinan renkler. Bilinctli olarak tek temali (acik/gunduz) - .dark
-   class'i hicbir yerden tetiklenmiyor, o yuzden burada sadece :root'u
-   degistirmek yeterli, .dark bloguna dokunmuyoruz. */
+   birebir alinan renkler. :root gunduz, asagidaki .dark gece temasi - class'i
+   <html>'e lib/theme.ts ekliyor. */
 :root {
+  color-scheme: light;
   --background: #F8F9FF;
   --foreground: #0B1C30;
   --card: #FFFFFF;
@@ -49,12 +49,49 @@
   --brand: #44617E;    /* eyebrow yazisi, etiket yazisi, ikonlar */
   --faint: #8A8B92;    /* placeholder / en soluk yazi */
   --heading: #081534;  /* buyuk sayfa basliklari */
+
+  /* Durum / oncelik / not tipi rozetleri. Bilesenlere hex yazmak yerine burada
+     duruyor ki gece temasi tek yerden degistirebilsin. */
+  --tone-slate: #EEF1F5;
+  --tone-slate-fg: #52606D;
+  --tone-blue: #DCE9FF;
+  --tone-blue-fg: #1E2A4A;
+  --tone-sky: #E5F0FA;
+  --tone-sky-fg: #2C5A82;
+  --tone-amber: #FBEEDD;
+  --tone-amber-fg: #A05A16;
+  --tone-green: #E1F3E9;
+  --tone-green-fg: #1E7A4C;
+  --tone-violet: #ECE8F7;
+  --tone-violet-fg: #574A85;
+  --tone-red: #FCE7EA;
+  --tone-red-fg: #A3283F;
+  --tone-gray: #E9ECF2;
+  --tone-gray-fg: #6B7690;
+  --dot-done: #A9C7E8;
 }
 
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', sans-serif;
   --color-brand: var(--brand);
+  --color-tone-slate: var(--tone-slate);
+  --color-tone-slate-fg: var(--tone-slate-fg);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-blue-fg: var(--tone-blue-fg);
+  --color-tone-sky: var(--tone-sky);
+  --color-tone-sky-fg: var(--tone-sky-fg);
+  --color-tone-amber: var(--tone-amber);
+  --color-tone-amber-fg: var(--tone-amber-fg);
+  --color-tone-green: var(--tone-green);
+  --color-tone-green-fg: var(--tone-green-fg);
+  --color-tone-violet: var(--tone-violet);
+  --color-tone-violet-fg: var(--tone-violet-fg);
+  --color-tone-red: var(--tone-red);
+  --color-tone-red-fg: var(--tone-red-fg);
+  --color-tone-gray: var(--tone-gray);
+  --color-tone-gray-fg: var(--tone-gray-fg);
+  --color-dot-done: var(--dot-done);
   --color-faint: var(--faint);
   --color-heading: var(--heading);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -99,38 +136,57 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* Gece temasi: notr siyah degil, gunduz temasinin lacivertinin koyusu. Ana renk
+   mockup'taki acik mavi (#A9C7E8). Derinlik golgeyle degil yuzey tonuyla:
+   zemin < kenar cubugu < kart < acilir pencere. */
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+  --background: #0D1422;
+  --foreground: #DCE4F2;
+  --card: #151E30;
+  --card-foreground: #DCE4F2;
+  --popover: #1A2439;
+  --popover-foreground: #DCE4F2;
+  --primary: #A9C7E8;
+  --primary-foreground: #0B1730;
+  --secondary: #1D273C;
+  --secondary-foreground: #D3E0F5;
+  --muted: #1D273C;
+  --muted-foreground: #A6B0C4;
+  --accent: #26344F;
+  --accent-foreground: #D3E0F5;
+  --destructive: #F0938C;
+  --border: #27324A;
+  --input: #35435F;
+  --ring: #A9C7E8;
+  --sidebar: #111929;
+  --sidebar-foreground: #DCE4F2;
+  --sidebar-primary: #A9C7E8;
+  --sidebar-primary-foreground: #0B1730;
+  --sidebar-accent: #1D273C;
+  --sidebar-accent-foreground: #DCE4F2;
+  --sidebar-border: #27324A;
+  --sidebar-ring: #A9C7E8;
+  --brand: #8FB1D6;
+  --faint: #8490A8;
+  --heading: #F1F5FC;
+  --tone-slate: #232D41;
+  --tone-slate-fg: #B4C0D3;
+  --tone-blue: #213558;
+  --tone-blue-fg: #BCD3F7;
+  --tone-sky: #173349;
+  --tone-sky-fg: #93C5EA;
+  --tone-amber: #3A2B18;
+  --tone-amber-fg: #E8B06A;
+  --tone-green: #16352B;
+  --tone-green-fg: #74CBA0;
+  --tone-violet: #2C2748;
+  --tone-violet-fg: #BCB0EC;
+  --tone-red: #3D1F2A;
+  --tone-red-fg: #F09AAA;
+  --tone-gray: #222A3A;
+  --tone-gray-fg: #9AA5BC;
+  --dot-done: #74CBA0;
 }
 
 @layer base {

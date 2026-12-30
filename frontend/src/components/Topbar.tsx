@@ -1,6 +1,7 @@
 import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, Plus, Search } from 'lucide-react'
+import { Menu, Moon, Plus, Search, Sun } from 'lucide-react'
+import { useTheme } from '@/lib/theme'
 
 interface TopbarProps {
   onMenuClick: () => void
@@ -15,6 +16,8 @@ export function Topbar({ onMenuClick }: TopbarProps) {
   // gorununce ayni islev iki kere gosteriliyordu, o yuzden orada gizliyoruz.
   const isProjectsPage = location.pathname === '/projects'
   const navigate = useNavigate()
+  const { isDark, toggleTheme } = useTheme()
+  const themeLabel = isDark ? 'Gündüz moduna geç' : 'Gece moduna geç'
 
   // Enter'a basinca Projeler sayfasina aranan metinle gidiyoruz. Gorev arama
   // yok: butun projelerin gorevlerini tek seferde veren bir endpoint yok.
@@ -71,6 +74,16 @@ export function Topbar({ onMenuClick }: TopbarProps) {
             <span className="hidden sm:inline">Yeni Proje</span>
           </Link>
         )}
+
+        <button
+          type="button"
+          onClick={toggleTheme}
+          title={themeLabel}
+          aria-label={themeLabel}
+          className="grid size-[34px] place-items-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+        >
+          {isDark ? <Sun className="size-[18px]" /> : <Moon className="size-[18px]" />}
+        </button>
 
         <div className="grid size-[34px] place-items-center rounded-full bg-gradient-to-br from-primary to-primary/70 text-[13px] font-bold text-primary-foreground">
           {displayName.slice(0, 2).toUpperCase()}
