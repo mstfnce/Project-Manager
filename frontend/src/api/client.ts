@@ -22,10 +22,12 @@ apiClient.interceptors.request.use((config) => {
 
 // Backend'den cevap geldikten sonra araya girer: 401 (token geçersiz/süresi
 // dolmuş) gelirse eski token'ı temizler ve kullanıcıyı login'e yönlendirir.
+// Giriş isteğinin 401'i hariç: o "şifre yanlış" demek. Orada da yönlendirirsek
+// sayfa yeniden yükleniyor ve LoginPage'in hata mesajı hiç görünmüyor.
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    if (error.response?.status === 401 && error.config?.url !== '/auth/login') {
       localStorage.removeItem('token')
       window.location.href = '/login'
     }

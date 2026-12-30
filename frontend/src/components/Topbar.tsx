@@ -1,4 +1,5 @@
-import { Link, useLocation } from 'react-router-dom'
+import type { FormEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Menu, Plus, Search } from 'lucide-react'
 
 interface TopbarProps {
@@ -13,6 +14,17 @@ export function Topbar({ onMenuClick }: TopbarProps) {
   // Projeler sayfasinin kendi "+ Yeni Proje" butonu var - ikisi ayni anda
   // gorununce ayni islev iki kere gosteriliyordu, o yuzden orada gizliyoruz.
   const isProjectsPage = location.pathname === '/projects'
+  const navigate = useNavigate()
+
+  // Enter'a basinca Projeler sayfasina aranan metinle gidiyoruz. Gorev arama
+  // yok: butun projelerin gorevlerini tek seferde veren bir endpoint yok.
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const query = String(new FormData(event.currentTarget).get('q') ?? '').trim()
+    if (!query) return
+    event.currentTarget.reset()
+    navigate(`/projects?q=${encodeURIComponent(query)}`)
+  }
 
   return (
     <header className="flex items-center gap-3 border-b border-border bg-background/85 px-4 py-4 backdrop-blur md:gap-4 md:px-8">
@@ -28,12 +40,24 @@ export function Topbar({ onMenuClick }: TopbarProps) {
         <Menu className="size-5" />
       </button>
 
-      {/* Arama kutusu simdilik sadece gorsel - ileride aktif edilecek. Islevi
-          olmadigi icin dar ekranda yer kaplamasin diye gizleniyor. */}
-      <div className="hidden max-w-md flex-1 items-center gap-2 rounded-xl bg-muted px-3.5 py-2.5 text-[13px] text-faint sm:flex">
-        <Search className="size-[15px] shrink-0" />
-        Proje, görev veya etiket ara...
-      </div>
+      {/* Projeler sayfasinin kendi arama kutusu var, orada gizliyoruz. Dar
+          ekranda da yer kaplamasin diye gorunmuyor. */}
+      {!isProjectsPage && (
+        <form
+          role="search"
+          onSubmit={handleSearch}
+          className="hidden max-w-md flex-1 items-center gap-2 rounded-xl bg-muted px-3.5 py-2.5 text-[13px] text-faint focus-within:ring-2 focus-within:ring-primary/30 sm:flex"
+        >
+          <Search className="size-[15px] shrink-0" />
+          <input
+            type="search"
+            name="q"
+            placeholder="Proje veya teknoloji ara..."
+            aria-label="Proje veya teknoloji ara"
+            className="w-full bg-transparent text-foreground outline-none placeholder:text-faint"
+          />
+        </form>
+      )}
 
       <div className="ml-auto flex items-center gap-3">
         {/* ?new=1 - ProjectListPage bu parametreyi gorunce "yeni proje"

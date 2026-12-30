@@ -1,6 +1,7 @@
 import {
   DndContext,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useDroppable,
   useSensor,
   useSensors,
@@ -113,12 +114,14 @@ interface KanbanBoardProps {
 }
 
 export function KanbanBoard({ tasks, projectId, onEditTask, onAddTask }: KanbanBoardProps) {
-  // PointerSensor, fare/parmak 8 piksel hareket etmeden surukleme baslatmaz.
-  // Bu sayede kisa bir tiklama "surukleme" sayilmiyor, TaskCard'daki onClick
-  // normal calisabiliyor - sensor olmasaydi her tiklama surukleme gibi
-  // algilanip karta tiklayarak duzenleme acmak imkansiz olurdu.
+  // Fare ve parmak icin ayri sensor. Fare 8 piksel oynayinca surukluyor, boylece
+  // kisa tiklama TaskCard'daki onClick'e gidiyor. Dokunmatikte mesafe kurali
+  // calismiyordu: parmak kayinca tarayici bunu sayfa kaydirma sayip suruklemeyi
+  // iptal ediyor. Onun yerine basili tutma bekliyoruz - hizli kaydirma sayfayi
+  // kaydirir, 200 ms basili tutma karti tasir.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
   )
 
   // Kanban sadece ana gorevleri gosterir - alt gorevler (parentTaskId dolu

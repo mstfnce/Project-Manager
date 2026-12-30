@@ -10,6 +10,7 @@ import { getProjects } from '@/api/projects'
 import { noteTypeColors, noteTypeLabels } from '@/components/NoteCard'
 import { NoteFormModal } from '@/components/NoteFormModal'
 import { Button } from '@/components/ui/button'
+import { matchesSearch } from '@/lib/search'
 import {
   Dialog,
   DialogContent,
@@ -169,6 +170,7 @@ export function NotesPage() {
 
   const [typeFilter, setTypeFilter] = useState<NoteType | 'All'>('All')
   const [projectFilter, setProjectFilter] = useState<number | 'All'>('All')
+  const [search, setSearch] = useState('')
 
   // Tiklanan not once "ne yapalim" kutusunu aciyor, "Burada aç" secilirse
   // icerik modaline gecirilyor.
@@ -179,7 +181,13 @@ export function NotesPage() {
   const filteredNotes = notes.filter((note) => {
     const typeMatches = typeFilter === 'All' || note.type === typeFilter
     const projectMatches = projectFilter === 'All' || note.projectId === projectFilter
-    return typeMatches && projectMatches
+    const searchMatches = matchesSearch(search, [
+      note.title,
+      note.content,
+      note.projectName,
+      ...note.tags,
+    ])
+    return typeMatches && projectMatches && searchMatches
   })
 
   if (isLoading) {
@@ -221,11 +229,17 @@ export function NotesPage() {
       </div>
 
       <div className="mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl border border-border bg-card p-3 shadow-sm">
-        {/* Simdilik sadece gorsel - ileride baslik/icerik aramasini aktif edecegiz. */}
-        <div className="flex min-w-[190px] flex-1 items-center gap-2 rounded-xl bg-muted px-3 py-2.5 text-[12.5px] text-faint">
+        <label className="flex min-w-[190px] flex-1 items-center gap-2 rounded-xl bg-muted px-3 py-2.5 text-[12.5px] text-faint focus-within:ring-2 focus-within:ring-primary/30">
           <Search className="size-3.5 shrink-0" />
-          Notlarda ara...
-        </div>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Notlarda ara..."
+            aria-label="Notlarda ara"
+            className="w-full bg-transparent text-foreground outline-none placeholder:text-faint"
+          />
+        </label>
 
         <div className="flex items-center gap-2 rounded-xl bg-muted px-3 py-2 text-[12.5px] font-bold text-muted-foreground">
           <FolderOpen className="size-3.5 shrink-0" />

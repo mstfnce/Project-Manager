@@ -6,6 +6,8 @@ import { deleteProject, getProjects } from "@/api/projects";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { ProjectCard } from "@/components/ProjectCard";
 import { ProjectFormModal } from "@/components/ProjectFormModal";
+import { ProjectRow } from "@/components/ProjectRow";
+import { matchesSearch } from "@/lib/search";
 import type { ProjectResponse, ProjectStatus } from "@/types/project";
 
 // Sekme siralamasi ve etiketleri - "Tumu" gercek bir ProjectStatus degeri
@@ -44,6 +46,20 @@ export function ProjectListPage() {
       setSearchParams({}, { replace: true });
     }
   }, [searchParams, setSearchParams]);
+
+  // Arama metni URL'de (?q=) duruyor - ust bardaki arama da ayni adrese
+  // yonlendirdigi icin iki kutu tek kaynaktan besleniyor.
+  const search = searchParams.get("q") ?? "";
+
+  // Grid/liste secimi localStorage'da - sayfa yenilenince unutulmasin.
+  const [view, setView] = useState<"grid" | "list">(() =>
+    localStorage.getItem("projectView") === "list" ? "list" : "grid",
+  );
+
+  function handleViewChange(next: "grid" | "list") {
+    setView(next);
+    localStorage.setItem("projectView", next);
+  }
 
   // data/isLoading/error nereden geliyor, data?.data neden iki kere data:
   // bkz. docs/notlar/react-query-temelleri.md
@@ -91,10 +107,15 @@ export function ProjectListPage() {
 
   const projects = data?.data ?? [];
 
-  const filteredProjects =
-    statusFilter === "All"
-      ? projects
-      : projects.filter((project) => project.status === statusFilter);
+  const filteredProjects = projects.filter(
+    (project) =>
+      (statusFilter === "All" || project.status === statusFilter) &&
+      matchesSearch(search, [
+        project.name,
+        project.description,
+        ...project.techStack,
+      ]),
+  );
 
   return (
     <div className="p-4 sm:p-8">
@@ -129,12 +150,22 @@ export function ProjectListPage() {
       </div>
 
       <div className="mb-5 flex flex-wrap items-center gap-3.5 rounded-2xl border border-border bg-card p-3 shadow-sm">
-        {/* Simdilik sadece gorsel - ileride proje/teknoloji adina gore
-            filtrelemeyi aktif edecegiz. */}
-        <div className="flex min-w-[190px] flex-1 items-center gap-2 rounded-xl bg-muted px-3 py-2.5 text-[12.5px] text-faint">
+        <label className="flex min-w-[190px] flex-1 items-center gap-2 rounded-xl bg-muted px-3 py-2.5 text-[12.5px] text-faint focus-within:ring-2 focus-within:ring-primary/30">
           <Search className="size-3.5 shrink-0" />
-          Proje veya teknoloji ara...
-        </div>
+          <input
+            type="search"
+            value={search}
+            onChange={(e) =>
+              setSearchParams(
+                e.target.value ? { q: e.target.value } : {},
+                { replace: true },
+              )
+            }
+            placeholder="Proje veya teknoloji ara..."
+            aria-label="Proje veya teknoloji ara"
+            className="w-full bg-transparent text-foreground outline-none placeholder:text-faint"
+          />
+        </label>
 
         <div className="flex flex-wrap gap-1">
           {statusFilters.map((filter) => (
@@ -164,21 +195,28 @@ export function ProjectListPage() {
           ))}
         </div>
 
-        {/* Grid/liste gorunum toggle'i - simdilik sadece gorsel, liste
-            gorunumu henuz tasarlanmadi. */}
+        {/* Grid/liste gorunum toggle'i */}
         <div className="ml-auto flex gap-1 rounded-[10px] bg-muted p-[3px]">
-          <button
-            type="button"
-            className="grid size-[30px] place-items-center rounded-lg bg-card text-primary shadow-sm"
-          >
-            <Grid2x2 className="size-3.5" />
-          </button>
-          <button
-            type="button"
-            className="grid size-[30px] place-items-center rounded-lg text-faint"
-          >
-            <List className="size-3.5" />
-          </button>
+          {(
+            [
+              { value: "grid", label: "Izgara görünümü", Icon: Grid2x2 },
+              { value: "list", label: "Liste görünümü", Icon: List },
+            ] as const
+          ).map(({ value, label, Icon }) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => handleViewChange(value)}
+              title={label}
+              aria-label={label}
+              aria-pressed={view === value}
+              className={`grid size-[30px] place-items-center rounded-lg ${
+                view === value ? "bg-card text-primary shadow-sm" : "text-faint"
+              }`}
+            >
+              <Icon className="size-3.5" />
+            </button>
+          ))}
         </div>
       </div>
 
@@ -188,10 +226,21 @@ export function ProjectListPage() {
             ? "Henüz proje yok."
             : "Bu filtreye uyan proje yok."}
         </div>
-      ) : (
+      ) : view === "grid" ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredProjects.map((project) => (
             <ProjectCard
+              key={project.id}
+              project={project}
+              onEdit={handleEditClick}
+              onDelete={handleDeleteClick}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          {filteredProjects.map((project) => (
+            <ProjectRow
               key={project.id}
               project={project}
               onEdit={handleEditClick}
