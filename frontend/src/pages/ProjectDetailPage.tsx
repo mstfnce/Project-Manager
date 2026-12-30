@@ -51,7 +51,7 @@ export function ProjectDetailPage() {
   // dogrudan Notlar sekmesiyle acilip o not seciliyor.
   const [searchParams] = useSearchParams()
   const [view, setView] = useState<'kanban' | 'list' | 'notes'>(
-    searchParams.get('tab') === 'notes' ? 'notes' : 'kanban',
+    searchParams.get('tab') === 'notes' ? 'notes' : 'list',
   )
 
   // Gorev ekleme/duzenleme modali sayfada duruyor, cunku "Görev Ekle" butonu
@@ -124,8 +124,8 @@ export function ProjectDetailPage() {
     tasks.length === 0 ? 0 : Math.round((doneCount / tasks.length) * 100)
 
   const tabs = [
+    { value: 'list' as const, label: 'Yapılacaklar Listesi', icon: ListChecks, count: tasks.length },
     { value: 'kanban' as const, label: 'Kanban', icon: LayoutGrid, count: mainTasks.length },
-    { value: 'list' as const, label: 'Düz Liste', icon: ListChecks, count: tasks.length },
     { value: 'notes' as const, label: 'Notlar', icon: StickyNote, count: noteCount },
   ]
 
@@ -187,7 +187,7 @@ export function ProjectDetailPage() {
 
       {/* Sekme cubugu (pill grubu) + sag tarafta filtre ve Gorev Ekle */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 rounded-2xl bg-muted p-1.5 shadow-sm">
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-muted p-1.5 shadow-sm">
           {tabs.map((tab) => {
             const Icon = tab.icon
             const isActive = view === tab.value
@@ -220,7 +220,7 @@ export function ProjectDetailPage() {
         <div className="flex items-center gap-3">
           {/* Filtre kutusu sadece gorev sekmelerinde anlamli - Notlar'in
               kendi tur filtresi (Tumu/Karar/...) zaten asagida duruyor. */}
-          {view !== 'notes' && (
+          {view === 'kanban' && (
             <div className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-[13px] font-semibold text-foreground shadow-sm">
               <ListFilter className="size-[17px] text-muted-foreground" />
               Tüm Görevler
